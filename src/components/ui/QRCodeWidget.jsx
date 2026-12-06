@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useEffect, useRef } from "react";
+import { tr } from "../../i18n";
 import { useTheme } from "../../theme";
 import { useQRLib } from "./useQRLib"; // si tu l'as séparé, sinon adapte le chemin
 
@@ -39,7 +40,7 @@ export default function QRCodeWidget({ value, size = 180 }) {
           border: `1px solid ${theme.border}`,
         }}
       >
-        Chargement…
+        {tr("Chargement…")}
       </div>
     );
   }

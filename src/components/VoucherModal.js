@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../i18n";
 import { useI18n }  from "../i18n";
 import { useTheme } from "../theme";
 import { utiliserCode, offreDe } from "../offres";
@@ -28,17 +29,17 @@ export default function VoucherModal({ user, entitlement, onClose, onApply }) {
       onApply && onApply(plan);
       onClose();
     } catch (e) {
-      setError(t.voucherInvalid || "Code invalide, déjà utilisé ou expiré.");
+      setError(t.voucherInvalid || tr("Code invalide, déjà utilisé ou expiré."));
     }
     setEnCours(false);
   };
 
   return (
-    <Modal open={true} onClose={onClose} title={t.voucherTitle || "Code promo"}>
+    <Modal open={true} onClose={onClose} title={t.voucherTitle || tr("Code promo")}>
       <div style={{ display:"flex", flexDirection:"column", gap:20 }}>
         {invite ? (
           <div style={{ fontSize:14, color:"rgba(255,255,255,0.7)" }}>
-            Connectez-vous avec Google pour utiliser un code promo.
+            {tr("Connectez-vous avec Google pour utiliser un code promo.")}
           </div>
         ) : dejaActif ? (
           <div style={{ fontSize:14, color:"rgba(255,255,255,0.8)" }}>
@@ -47,12 +48,12 @@ export default function VoucherModal({ user, entitlement, onClose, onApply }) {
           </div>
         ) : (
           <>
-            <Field label={t.voucherCode || "Code promotionnel"}>
+            <Field label={t.voucherCode || tr("Code promotionnel")}>
               <Input
                 value={code}
                 onChange={e => { setCode(e.target.value); setError(""); }}
                 onKeyDown={e => e.key === "Enter" && apply()}
-                placeholder="XXXX-XXXX-XXXX"
+                placeholder={tr("XXXX-XXXX-XXXX")}
                 autoFocus
               />
             </Field>
@@ -60,11 +61,11 @@ export default function VoucherModal({ user, entitlement, onClose, onApply }) {
               <div role="alert" style={{ color: theme?.primary || "#e05252", fontSize:13 }}>{error}</div>
             )}
             <Btn onClick={apply} disabled={enCours}>
-              {enCours ? "Vérification…" : (t.voucherApply || "Appliquer")}
+              {enCours ? tr("Vérification…") : (t.voucherApply || tr("Appliquer"))}
             </Btn>
           </>
         )}
-        <Btn variant="ghost" onClick={onClose}>{dejaActif || invite ? "Fermer" : (t.cancel || "Annuler")}</Btn>
+        <Btn variant="ghost" onClick={onClose}>{dejaActif || invite ? tr("Fermer") : (t.cancel || tr("Annuler"))}</Btn>
       </div>
     </Modal>
   );

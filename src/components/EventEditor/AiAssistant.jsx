@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { getAuth } from "firebase/auth";
+import { tr } from "../../i18n";
 import { useState, useRef, useEffect } from "react";
 import { C } from "../../constants";
 
@@ -16,7 +17,7 @@ var SYSTEM_PROMPT = function(ev) {
 
   var tablesSummary = tables.map(function(t) {
     var tGuests = guests.filter(function(g){ return g.tableId === t.id; });
-    return "Table " + t.number + " (" + tGuests.length + "/" + t.capacity + " places, " + t.shape + ")" +
+    return tr("Table ") + t.number + " (" + tGuests.length + "/" + t.capacity + " places, " + t.shape + ")" +
       (tGuests.length ? " : " + tGuests.map(function(g){ return g.name; }).join(", ") : " : vide");
   }).join("\n");
 
@@ -33,7 +34,7 @@ var SYSTEM_PROMPT = function(ev) {
     ? constraints.map(function(c) {
         var gA = guests.find(function(g){ return g.id === c.guestA; });
         var gB = guests.find(function(g){ return g.id === c.guestB; });
-        return "- " + (c.type === "apart" ? "SÉPARER" : "ENSEMBLE") + " : " +
+        return "- " + (c.type === "apart" ? tr("SÉPARER") : tr("ENSEMBLE")) + " : " +
           (gA ? gA.name : "?") + " & " + (gB ? gB.name : "?") +
           (c.note ? " (" + c.note + ")" : "");
       }).join("\n")
@@ -43,10 +44,10 @@ var SYSTEM_PROMPT = function(ev) {
     "Tu aides l'organisateur à optimiser le placement des invités, suggérer des améliorations, " +
     "détecter des conflits, et répondre aux questions sur son événement.\n\n" +
     "=== ÉVÉNEMENT : " + ev.name + " ===\n" +
-    "Date : " + (ev.date || "non définie") + "\n" +
-    "Type : " + (ev.type || "non défini") + "\n\n" +
-    "=== TABLES (" + tables.length + ") ===\n" + (tablesSummary || "Aucune table") + "\n\n" +
-    "=== INVITÉS (" + guests.length + " dont " + seated + " placés) ===\n" + (guestsSummary || "Aucun invité") + "\n\n" +
+    "Date : " + (ev.date || tr("non définie")) + "\n" +
+    "Type : " + (ev.type || tr("non défini")) + "\n\n" +
+    "=== TABLES (" + tables.length + ") ===\n" + (tablesSummary || tr("Aucune table")) + "\n\n" +
+    "=== INVITÉS (" + guests.length + " dont " + seated + " placés) ===\n" + (guestsSummary || tr("Aucun invité")) + "\n\n" +
     "=== CONTRAINTES ===\n" + constraintsSummary + "\n\n" +
     "Réponds de façon concise et pratique. Utilise des emojis pour rendre tes réponses plus lisibles. " +
     "Quand tu proposes un placement, sois précis (ex: 'Mets Alice et Bob ensemble à la Table 2'). " +
@@ -76,11 +77,11 @@ export default function AiAssistant({ ev, open, onClose }) {
       var tables  = (ev.tables  || []).length;
       var seated  = (ev.guests  || []).filter(function(g){ return g.tableId; }).length;
       var unseat  = guests - seated;
-      var welcome = "Bonjour ! Je suis votre assistant IA pour **" + ev.name + "**. 🎉\n\n" +
+      var welcome = tr("Bonjour ! Je suis votre assistant IA pour **") + ev.name + "**. 🎉\n\n" +
         "Voici un résumé rapide :\n" +
-        "• **" + tables + "** table" + (tables>1?"s":"") + " configurée" + (tables>1?"s":"") + "\n" +
-        "• **" + guests + "** invité" + (guests>1?"s":"") + " au total\n" +
-        "• **" + seated + "** placé" + (seated>1?"s":"") + (unseat>0 ? " · **⚠ " + unseat + "** non placé" + (unseat>1?"s":"") : " · ✅ tous placés") + "\n\n" +
+        "• **" + tables + tr("** table") + (tables>1?"s":"") + tr(" configurée") + (tables>1?"s":"") + "\n" +
+        "• **" + guests + tr("** invité") + (guests>1?"s":"") + " au total\n" +
+        "• **" + seated + tr("** placé") + (seated>1?"s":"") + (unseat>0 ? " · **⚠ " + unseat + tr("** non placé") + (unseat>1?"s":"") : " · ✅ tous placés") + "\n\n" +
         "Comment puis-je vous aider ?";
       setMessages([{ role:"assistant", content:welcome }]);
     }
@@ -108,7 +109,7 @@ export default function AiAssistant({ ev, open, onClose }) {
     try {
       // Le serveur exige un utilisateur connecté (jeton Firebase) et choisit lui-même le modèle.
       var current = getAuth().currentUser;
-      if (!current) throw new Error("non connecté");
+      if (!current) throw new Error(tr("non connecté"));
       var token = await current.getIdToken();
       var response = await fetch("/api/ai", {
         method: "POST",
@@ -124,8 +125,8 @@ export default function AiAssistant({ ev, open, onClose }) {
       var data = await response.json();
       var reply = data.content && data.content[0] && data.content[0].text
         ? data.content[0].text
-        : (response.status === 401 ? "Connectez-vous avec Google pour utiliser l'assistant."
-          : data.error ? "❌ " + data.error : "Désolé, je n'ai pas pu générer une réponse.");
+        : (response.status === 401 ? tr("Connectez-vous avec Google pour utiliser l'assistant.")
+          : data.error ? "❌ " + data.error : tr("Désolé, je n'ai pas pu générer une réponse."));
 
       setMessages(function(prev){ return [...prev, { role:"assistant", content:reply }]; });
     } catch(e) {
@@ -150,9 +151,9 @@ export default function AiAssistant({ ev, open, onClose }) {
       var seated  = (ev.guests  || []).filter(function(g){ return g.tableId; }).length;
       var unseat  = guests - seated;
       var welcome = "Chat réinitialisé ! 🔄\n\n" +
-        "• **" + tables + "** table" + (tables>1?"s":"") + "\n" +
-        "• **" + guests + "** invité" + (guests>1?"s":"") +
-        (unseat > 0 ? " · ⚠ **" + unseat + "** non placé" + (unseat>1?"s":"") : " · ✅ tous placés") + "\n\nComment puis-je vous aider ?";
+        "• **" + tables + tr("** table") + (tables>1?"s":"") + "\n" +
+        "• **" + guests + tr("** invité") + (guests>1?"s":"") +
+        (unseat > 0 ? " · ⚠ **" + unseat + tr("** non placé") + (unseat>1?"s":"") : " · ✅ tous placés") + "\n\nComment puis-je vous aider ?";
       setMessages([{ role:"assistant", content:welcome }]);
     }, 50);
   }
@@ -190,11 +191,11 @@ export default function AiAssistant({ ev, open, onClose }) {
           🤖
         </div>
         <div style={{ flex:1 }}>
-          <div style={{ fontWeight:800, fontSize:13, color:"#fff" }}>Assistant IA</div>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)" }}>Optimisation de placement</div>
+          <div style={{ fontWeight:800, fontSize:13, color:"#fff" }}>{tr("Assistant IA")}</div>
+          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)" }}>{tr("Optimisation de placement")}</div>
         </div>
         <div style={{ display:"flex", gap:4 }}>
-          <button onClick={clearChat} title="Nouveau chat" style={{ background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:6, color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>↺</button>
+          <button onClick={clearChat} title={tr("Nouveau chat")} style={{ background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:6, color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>↺</button>
           <button onClick={onClose} style={{ background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:6, color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>✕</button>
         </div>
       </div>
@@ -232,7 +233,7 @@ export default function AiAssistant({ ev, open, onClose }) {
         {/* Suggestions */}
         {showSugg && messages.length <= 1 && !loading && (
           <div style={{ marginTop:8 }}>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:8, textTransform:"uppercase", letterSpacing:1 }}>Suggestions</div>
+            <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:8, textTransform:"uppercase", letterSpacing:1 }}>{tr("Suggestions")}</div>
             <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
               {SUGGESTIONS.map(function(s, i) {
                 return (
@@ -261,7 +262,7 @@ export default function AiAssistant({ ev, open, onClose }) {
             value={input}
             onChange={function(e){ setInput(e.target.value); }}
             onKeyDown={handleKey}
-            placeholder="Posez une question sur votre événement…"
+            placeholder={tr("Posez une question sur votre événement…")}
             rows={1}
             style={{
               flex:1, padding:"9px 12px", background:"#13131e",
@@ -280,7 +281,7 @@ export default function AiAssistant({ ev, open, onClose }) {
           }}>➤</button>
         </div>
         <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:6 }}>
-          Entrée pour envoyer · Shift+Entrée pour saut de ligne
+          {tr("Entrée pour envoyer · Shift+Entrée pour saut de ligne")}
         </div>
       </div>
 

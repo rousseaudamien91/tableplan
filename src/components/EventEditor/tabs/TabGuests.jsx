@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../../i18n";
 import AddGuestModal  from "../Modals/AddGuestModal";
 import GuestEditModal from "../Modals/GuestEditModal";
 import QRModal       from "../Modals/QRModal";
@@ -152,11 +153,11 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
       {/* ── Barre stats ────────────────────────────────── */}
       <div style={{ display:"flex", alignItems:"center", gap:8, padding:"10px 24px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(201,151,58,0.08)", flexWrap:"wrap" }}>
         {[
-          { label:t&&t.guests||"Invités",      value:guests.length,  color:"#F0C97A" },
-          { label:t&&t.rsvpConfirmed||"Confirmés", value:confirmed,  color:C.green  },
-          { label:t&&t.rsvpPending||"En attente",  value:pending,    color:"rgba(255,255,255,0.45)" },
-          { label:t&&t.rsvpDeclined||"Déclinés",   value:declined,   color:C.red    },
-          { label:t&&t.unseated||"Non placés",     value:unseated,   color:"#E8845A" },
+          { label:t&&t.guests||tr("Invités"),      value:guests.length,  color:"#F0C97A" },
+          { label:t&&t.rsvpConfirmed||tr("Confirmés"), value:confirmed,  color:C.green  },
+          { label:t&&t.rsvpPending||tr("En attente"),  value:pending,    color:"rgba(255,255,255,0.45)" },
+          { label:t&&t.rsvpDeclined||tr("Déclinés"),   value:declined,   color:C.red    },
+          { label:t&&t.unseated||tr("Non placés"),     value:unseated,   color:"#E8845A" },
         ].map(function(s, i) {
           return (
             <div key={i} style={{ background:C.card, borderRadius:8, padding:"5px 12px", fontSize:12, border:"1px solid rgba(201,151,58,0.1)", display:"flex", alignItems:"center", gap:5 }}>
@@ -169,22 +170,22 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
         {/* Actions */}
         <div style={{ display:"flex", gap:6 }}>
           <button onClick={function(){ exportGuestsCSV(ev); }} style={{ padding:"5px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            ⬇ Export CSV
+            {tr("⬇ Export CSV")}
           </button>
           <button onClick={function(){ setShowImport(true); }} style={{ padding:"5px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            ⬆ Import CSV
+            {tr("⬆ Import CSV")}
           </button>
           <button onClick={exportGuestsPDF} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            🖨️ PDF
+            {tr("🖨️ PDF")}
           </button>
           <button onClick={function(){ setShowQR(true); }} style={{ padding:"5px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            📱 QR Invités
+            {tr("📱 QR Invités")}
           </button>
           <button onClick={function(){ setShowInvite(true); }} style={{ padding:"5px 12px", background:"rgba(201,151,58,0.12)", border:"1px solid rgba(201,151,58,0.35)", borderRadius:8, color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700 }}>
-            💌 Invitations
+            {tr("💌 Invitations")}
           </button>
           <button onClick={function(){ setShowAddGuest(true); }} style={{ padding:"5px 14px", background:"linear-gradient(135deg,#C9973A,#F0C97A)", border:"none", borderRadius:8, color:"#0d0d14", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:800 }}>
-            + {t&&t.addGuest||"Invité"}
+            + {t&&t.addGuest||tr("Invité")}
           </button>
         </div>
       </div>
@@ -194,7 +195,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
         {[
           { id:"list", label:`👥 ${t&&t.tabGuests||"Invités"} (${guests.length})` },
           { id:"rsvp", label:`💌 RSVP${pending>0?" ("+pending+"⏳)":""}` },
-          { id:"diet", label:`🥗 Régimes` },
+          { id:"diet", label:tr("🥗 Régimes") },
         ].map(function(tab) {
           var active = subTab===tab.id;
           return (
@@ -218,10 +219,10 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {/* Filtres + recherche */}
             <div style={{ display:"flex", gap:8, marginBottom:16, flexWrap:"wrap", alignItems:"center" }}>
               {[
-                {id:"all",       label:"Tous",        count:guests.length},
-                {id:"confirmed", label:"✅ Confirmés", count:confirmed},
-                {id:"pending",   label:"⏳ En attente",count:pending},
-                {id:"unseated",  label:"⚠ Non placés",count:unseated},
+                {id:"all",       label:tr("Tous"),        count:guests.length},
+                {id:"confirmed", label:tr("✅ Confirmés"), count:confirmed},
+                {id:"pending",   label:tr("⏳ En attente"),count:pending},
+                {id:"unseated",  label:tr("⚠ Non placés"),count:unseated},
               ].map(function(f) {
                 return (
                   <button key={f.id} onClick={function(){ setFilter(f.id); }} style={{
@@ -237,7 +238,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
               })}
               <div style={{ flex:1 }}/>
               <input value={search} onChange={function(e){ setSearch(e.target.value); }}
-                placeholder={t&&t.search||"Rechercher un invité…"}
+                placeholder={t&&t.search||tr("Rechercher un invité…")}
                 style={{ padding:"6px 12px", borderRadius:8, background:"#13131e", border:"1px solid rgba(201,151,58,0.15)", color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", width:200 }}
               />
             </div>
@@ -246,7 +247,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {filtered.length===0 ? (
               <div style={{ textAlign:"center", padding:"60px 20px", color:"rgba(255,255,255,0.25)" }}>
                 <div style={{fontSize:40,marginBottom:12}}>👥</div>
-                <div style={{fontSize:14}}>{search ? "Aucun résultat" : (t&&t.noGuests||"Aucun invité pour le moment")}</div>
+                <div style={{fontSize:14}}>{search ? tr("Aucun résultat") : (t&&t.noGuests||tr("Aucun invité pour le moment"))}</div>
               </div>
             ) : (
               <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
@@ -280,14 +281,14 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
                       </div>
                       {/* Table */}
                       <div style={{ fontSize:11, color:table?"#F0C97A":"rgba(255,255,255,0.25)", flexShrink:0 }}>
-                        {table ? "Table "+table.number : (t&&t.unseated||"Non placé")}
+                        {table ? tr("Table ")+table.number : (t&&t.unseated||tr("Non placé"))}
                       </div>
                       {/* RSVP */}
                       <select value={g.rsvp||"pending"} onChange={function(e){ updateRsvp(g.id,e.target.value); }}
                         style={{ background:"#13131e", border:"1px solid rgba(255,255,255,0.08)", borderRadius:6, color:rsvpC, fontSize:11, padding:"3px 7px", fontFamily:"inherit", cursor:"pointer" }}>
-                        <option value="confirmed">✅ Confirmé</option>
-                        <option value="pending">⏳ En attente</option>
-                        <option value="declined">❌ Décliné</option>
+                        <option value="confirmed">{tr("✅ Confirmé")}</option>
+                        <option value="pending">{tr("⏳ En attente")}</option>
+                        <option value="declined">{tr("❌ Décliné")}</option>
                       </select>
                       {/* Supprimer */}
                       <button onClick={function(){ removeGuest(g.id); }} style={{ background:"none",border:"none",color:"rgba(255,255,255,0.2)",cursor:"pointer",fontSize:16,padding:0,flexShrink:0 }}>×</button>
@@ -305,7 +306,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {/* Progression */}
             <div style={{ background:C.card, borderRadius:14, padding:"20px 24px", marginBottom:20, border:"1px solid rgba(201,151,58,0.1)" }}>
               <div style={{ display:"flex", justifyContent:"space-between", marginBottom:8 }}>
-                <span style={{ fontSize:13, color:"rgba(255,255,255,0.5)" }}>Taux de réponse</span>
+                <span style={{ fontSize:13, color:"rgba(255,255,255,0.5)" }}>{tr("Taux de réponse")}</span>
                 <span style={{ fontSize:20, fontWeight:800, color:"#F0C97A" }}>{rsvpPct}%</span>
               </div>
               <div style={{ height:8, background:"rgba(255,255,255,0.06)", borderRadius:99, marginBottom:16 }}>
@@ -313,9 +314,9 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
               </div>
               <div style={{ display:"flex", gap:16 }}>
                 {[
-                  {label:"Confirmés", value:confirmed, color:C.green,  icon:"✅"},
-                  {label:"En attente",value:pending,   color:"#F0C97A", icon:"⏳"},
-                  {label:"Déclinés",  value:declined,  color:C.red,    icon:"❌"},
+                  {label:tr("Confirmés"), value:confirmed, color:C.green,  icon:"✅"},
+                  {label:tr("En attente"),value:pending,   color:"#F0C97A", icon:"⏳"},
+                  {label:tr("Déclinés"),  value:declined,  color:C.red,    icon:"❌"},
                 ].map(function(s,i) {
                   return (
                     <div key={i} style={{ flex:1, textAlign:"center", background:"rgba(255,255,255,0.03)", borderRadius:10, padding:"12px 8px", border:"1px solid rgba(255,255,255,0.05)" }}>
@@ -332,7 +333,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {pending > 0 && (
               <div>
                 <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:10 }}>
-                  En attente de réponse ({pending})
+                  {tr("En attente de réponse (")}{pending})
                 </div>
                 <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
                   {guests.filter(function(g){ return !g.rsvp||g.rsvp==="pending"; }).map(function(g) {
@@ -359,7 +360,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {pending===0 && guests.length>0 && (
               <div style={{ textAlign:"center", padding:"40px 20px", color:C.green }}>
                 <div style={{fontSize:40,marginBottom:8}}>🎉</div>
-                <div style={{fontSize:14,fontWeight:700}}>Tous les invités ont répondu !</div>
+                <div style={{fontSize:14,fontWeight:700}}>{tr("Tous les invités ont répondu !")}</div>
               </div>
             )}
           </div>
@@ -398,7 +399,7 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
               {guests.every(function(g){ return g.diet==="standard"; }) && (
                 <div style={{ textAlign:"center", padding:"40px 20px", color:"rgba(255,255,255,0.25)", gridColumn:"1/-1" }}>
                   <div style={{fontSize:32,marginBottom:8}}>🥗</div>
-                  <div style={{fontSize:13}}>Aucun régime spécifique renseigné</div>
+                  <div style={{fontSize:13}}>{tr("Aucun régime spécifique renseigné")}</div>
                 </div>
               )}
             </div>
@@ -411,12 +412,12 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
         <div style={{ position:"fixed",inset:0,background:"rgba(0,0,0,0.8)",zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:24 }}>
           <div style={{ width:520,background:"#18182a",borderRadius:18,padding:28,border:"1px solid rgba(201,151,58,0.2)" }}>
             <div style={{ display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:20 }}>
-              <h3 style={{margin:0,fontSize:16,fontWeight:800,color:"#fff"}}>⬆ Import CSV / Coller une liste</h3>
+              <h3 style={{margin:0,fontSize:16,fontWeight:800,color:"#fff"}}>{tr("⬆ Import CSV / Coller une liste")}</h3>
               <button onClick={function(){ setShowImport(false); setImportPreview(null); setImportText(''); }} style={{background:"none",border:"none",color:"rgba(255,255,255,0.4)",cursor:"pointer",fontSize:18}}>✕</button>
             </div>
             <div style={{ fontSize:12,color:"rgba(255,255,255,0.4)",marginBottom:12,lineHeight:1.6 }}>
-              Collez une liste d'invités : <b>Prénom Nom, email@exemple.fr</b><br/>
-              Un invité par ligne. Les doublons seront ignorés.
+              Collez une liste d'invités : <b>{tr("Prénom Nom, email@exemple.fr")}</b><br/>
+              {tr("Un invité par ligne. Les doublons seront ignorés.")}
             </div>
             <textarea value={importText} onChange={function(e){ setImportText(e.target.value); setImportPreview(null); }}
               rows={6} placeholder={"Alice Martin, alice@mail.fr\nBob Dupont\nClaire Simon, claire@mail.fr"}
@@ -425,23 +426,23 @@ export default function TabGuests({ ev, onUpdate, showAddGuest, setShowAddGuest,
             {/* Aperçu */}
             {importPreview && (
               <div style={{ background:"rgba(39,174,96,0.08)",border:"1px solid rgba(39,174,96,0.2)",borderRadius:8,padding:"10px 14px",marginBottom:12,fontSize:12 }}>
-                <div style={{ color:C.green,fontWeight:700,marginBottom:6 }}>✅ {importPreview.length} invité{importPreview.length>1?"s":""} à importer</div>
+                <div style={{ color:C.green,fontWeight:700,marginBottom:6 }}>✅ {importPreview.length} invité{importPreview.length>1?"s":""}{" "}{tr("à importer")}</div>
                 {importPreview.slice(0,5).map(function(g){ return <div key={g.id} style={{color:"rgba(255,255,255,0.6)"}}>{g.name}{g.email?" — "+g.email:""}</div>; })}
-                {importPreview.length>5 && <div style={{color:"rgba(255,255,255,0.35)"}}>+{importPreview.length-5} autres…</div>}
+                {importPreview.length>5 && <div style={{color:"rgba(255,255,255,0.35)"}}>+{importPreview.length-5}{" "}{tr("autres…")}</div>}
               </div>
             )}
             <div style={{ display:"flex",gap:8 }}>
               {!importPreview ? (
                 <button onClick={handleImportPreview} disabled={!importText.trim()} style={{ flex:1,padding:"10px",border:"none",borderRadius:8,background:importText.trim()?"linear-gradient(135deg,#C9973A,#F0C97A)":"rgba(255,255,255,0.08)",color:importText.trim()?"#0d0d14":"rgba(255,255,255,0.3)",cursor:importText.trim()?"pointer":"not-allowed",fontWeight:800,fontSize:13,fontFamily:"inherit" }}>
-                  Aperçu →
+                  {tr("Aperçu →")}
                 </button>
               ) : (
                 <button onClick={confirmImport} style={{ flex:1,padding:"10px",border:"none",borderRadius:8,background:"linear-gradient(135deg,#27AE60,#2ecc71)",color:"#fff",cursor:"pointer",fontWeight:800,fontSize:13,fontFamily:"inherit" }}>
-                  ✅ Importer {importPreview.length} invité{importPreview.length>1?"s":""}
+                  {tr("✅ Importer")}{" "}{importPreview.length}{" "}{tr("invité")}{importPreview.length>1?"s":""}
                 </button>
               )}
               <button onClick={function(){ setShowImport(false); setImportPreview(null); setImportText(''); }} style={{ padding:"10px 18px",border:"1px solid rgba(255,255,255,0.1)",borderRadius:8,background:"none",color:"rgba(255,255,255,0.4)",cursor:"pointer",fontSize:12,fontFamily:"inherit" }}>
-                Annuler
+                {tr("Annuler")}
               </button>
             </div>
           </div>

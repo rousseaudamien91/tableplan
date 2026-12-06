@@ -1,5 +1,7 @@
 /* eslint-disable */
 
+import { tr } from "./i18n";
+
 // ═══════════════════════════════════════════════════════════════
 // COLORS — palette principale
 // ═══════════════════════════════════════════════════════════════
@@ -22,12 +24,12 @@ export const C = {
 // THEMES / TYPES D'ÉVÉNEMENT
 // ═══════════════════════════════════════════════════════════════
 export const THEMES_CONFIG = {
-  mariage:      { label: "Mariage",       icon: "💍", color: "#C9973A" },
-  gala:         { label: "Gala / Soirée", icon: "🥂", color: "#8B7EC8" },
-  anniversaire: { label: "Anniversaire",  icon: "🎂", color: "#E8845A" },
-  conference:   { label: "Conférence",    icon: "🎤", color: "#4A9B7F" },
-  loto:         { label: "Loto / Quine",  icon: "🎱", color: "#D35400" },
-  autre:        { label: "Autre",         icon: "🎊", color: "#C9973A" },
+  mariage:      { label: tr("Mariage"),       icon: "💍", color: "#C9973A" },
+  gala:         { label: tr("Gala / Soirée"), icon: "🥂", color: "#8B7EC8" },
+  anniversaire: { label: tr("Anniversaire"),  icon: "🎂", color: "#E8845A" },
+  conference:   { label: tr("Conférence"),    icon: "🎤", color: "#4A9B7F" },
+  loto:         { label: tr("Loto / Quine"),  icon: "🎱", color: "#D35400" },
+  autre:        { label: tr("Autre"),         icon: "🎊", color: "#C9973A" },
 };
 
 // ═══════════════════════════════════════════════════════════════
@@ -45,49 +47,49 @@ export const LANG_NAMES = {
 // DIET OPTIONS
 // ═══════════════════════════════════════════════════════════════
 export const DIET_OPTIONS = [
-  { id: "standard",    label: "Standard",    icon: "🍽️", color: "#8A7355" },
-  { id: "vegetarien",  label: "Végétarien",  icon: "🥗",  color: "#4CAF50" },
-  { id: "vegan",       label: "Vegan",       icon: "🌱",  color: "#8BC34A" },
-  { id: "sans-gluten", label: "Sans gluten", icon: "🌾",  color: "#FF9800" },
-  { id: "halal",       label: "Halal",       icon: "☪️",  color: "#2196F3" },
-  { id: "kasher",      label: "Kasher",      icon: "✡️",  color: "#9C27B0" },
+  { id: "standard",    label: tr("Standard"),    icon: "🍽️", color: "#8A7355" },
+  { id: "vegetarien",  label: tr("Végétarien"),  icon: "🥗",  color: "#4CAF50" },
+  { id: "vegan",       label: tr("Vegan"),       icon: "🌱",  color: "#8BC34A" },
+  { id: "sans-gluten", label: tr("Sans gluten"), icon: "🌾",  color: "#FF9800" },
+  { id: "halal",       label: tr("Halal"),       icon: "☪️",  color: "#2196F3" },
+  { id: "kasher",      label: tr("Kasher"),      icon: "✡️",  color: "#9C27B0" },
 ];
 
 // ═══════════════════════════════════════════════════════════════
 // BUDGET CATEGORIES
 // ═══════════════════════════════════════════════════════════════
 export const BUDGET_CATEGORIES = [
-  { id: "traiteur",    label: "Traiteur",      icon: "🍽️" },
-  { id: "salle",       label: "Salle",         icon: "🏛️" },
-  { id: "musique",     label: "Musique / DJ",  icon: "🎵" },
-  { id: "fleurs",      label: "Fleurs / Déco", icon: "🌸" },
-  { id: "photo",       label: "Photo / Vidéo", icon: "📷" },
-  { id: "transport",   label: "Transport",     icon: "🚗" },
-  { id: "invitations", label: "Invitations",   icon: "💌" },
-  { id: "tenue",       label: "Tenue",         icon: "👗" },
-  { id: "divers",      label: "Divers",        icon: "📦" },
+  { id: "traiteur",    label: tr("Traiteur"),      icon: "🍽️" },
+  { id: "salle",       label: tr("Salle"),         icon: "🏛️" },
+  { id: "musique",     label: tr("Musique / DJ"),  icon: "🎵" },
+  { id: "fleurs",      label: tr("Fleurs / Déco"), icon: "🌸" },
+  { id: "photo",       label: tr("Photo / Vidéo"), icon: "📷" },
+  { id: "transport",   label: tr("Transport"),     icon: "🚗" },
+  { id: "invitations", label: tr("Invitations"),   icon: "💌" },
+  { id: "tenue",       label: tr("Tenue"),         icon: "👗" },
+  { id: "divers",      label: tr("Divers"),        icon: "📦" },
 ];
 
 // ═══════════════════════════════════════════════════════════════
 // PLANS / SUBSCRIPTIONS
 // ═══════════════════════════════════════════════════════════════
 export const PLANS = {
-  free: { label: "Gratuit", price: 0,  maxGuests: 10  },
-  pro:  { label: "Pro",     price: 20, maxGuests: 50  },
-  full: { label: "Complet", price: 39, maxGuests: 999 },
+  free: { label: tr("Gratuit"), price: 0,  maxGuests: 10  },
+  pro:  { label: tr("Pro"),     price: 20, maxGuests: 50  },
+  full: { label: tr("Complet"), price: 39, maxGuests: 999 },
 };
 
 export const SUBSCRIPTION_PLANS = {
-  free:       { label: "Gratuit",     price: 0,   color: "#8A7355" },
-  starter:    { label: "Starter",     price: 9,   color: "#2980B9" },
-  pro:        { label: "Pro",         price: 20,  color: "#C9973A" },
-  enterprise: { label: "Enterprise",  price: 39,  color: "#27AE60" },
+  free:       { label: tr("Gratuit"),     price: 0,   color: "#8A7355" },
+  starter:    { label: tr("Starter"),     price: 9,   color: "#2980B9" },
+  pro:        { label: tr("Pro"),         price: 20,  color: "#C9973A" },
+  enterprise: { label: tr("Enterprise"),  price: 39,  color: "#27AE60" },
 };
 
 export const PRICING_PLANS = {
-  free:   { label: "Plan Gratuit",   price: 0,  description: "Jusqu'à 10 invités" },
-  medium: { label: "Plan Essentiel", price: 20, description: "Jusqu'à 50 invités" },
-  full:   { label: "Plan Complet",   price: 39, description: "Invités illimités"   },
+  free:   { label: tr("Plan Gratuit"),   price: 0,  description: tr("Jusqu'à 10 invités") },
+  medium: { label: tr("Plan Essentiel"), price: 20, description: tr("Jusqu'à 50 invités") },
+  full:   { label: tr("Plan Complet"),   price: 39, description: tr("Invités illimités")   },
 };
 
 // Codes promo : plus jamais dans le code du site (lisible par tous). Voir src/offres.js et firestore.rules.

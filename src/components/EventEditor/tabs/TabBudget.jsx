@@ -1,21 +1,22 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../../i18n";
 import { C, BUDGET_CATEGORIES } from "../../../constants";
 import { uid } from "../../../utils";
 
 var WEDDING_TEMPLATES = [
-  { category:"lieu",        label:"Location du lieu",      amount:5000 },
-  { category:"traiteur",    label:"Traiteur / Repas",       amount:8000 },
-  { category:"traiteur",    label:"Boissons",               amount:1500 },
-  { category:"decoration",  label:"Fleurs & décoration",    amount:2000 },
-  { category:"musique",     label:"DJ / Orchestre",         amount:1800 },
-  { category:"photo",       label:"Photographe",            amount:2500 },
-  { category:"photo",       label:"Vidéaste",               amount:1500 },
-  { category:"tenues",      label:"Robe de mariée",         amount:2000 },
-  { category:"tenues",      label:"Costume marié",          amount:800  },
-  { category:"transport",   label:"Voiture cortège",        amount:600  },
-  { category:"papeterie",   label:"Invitations / faire-part", amount:400 },
-  { category:"divers",      label:"Animation & cadeaux",    amount:1000 },
+  { category:"lieu",        label:tr("Location du lieu"),      amount:5000 },
+  { category:"traiteur",    label:tr("Traiteur / Repas"),       amount:8000 },
+  { category:"traiteur",    label:tr("Boissons"),               amount:1500 },
+  { category:"decoration",  label:tr("Fleurs & décoration"),    amount:2000 },
+  { category:"musique",     label:tr("DJ / Orchestre"),         amount:1800 },
+  { category:"photo",       label:tr("Photographe"),            amount:2500 },
+  { category:"photo",       label:tr("Vidéaste"),               amount:1500 },
+  { category:"tenues",      label:tr("Robe de mariée"),         amount:2000 },
+  { category:"tenues",      label:tr("Costume marié"),          amount:800  },
+  { category:"transport",   label:tr("Voiture cortège"),        amount:600  },
+  { category:"papeterie",   label:tr("Invitations / faire-part"), amount:400 },
+  { category:"divers",      label:tr("Animation & cadeaux"),    amount:1000 },
 ];
 
 export default function TabBudget({ ev, onUpdate, t }) {
@@ -84,10 +85,10 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {/* ── KPIs ─────────────────────────────────────────── */}
       <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))", gap:12, marginBottom:24 }}>
         {[
-          { label:"Budget total",  value:total.toLocaleString("fr-FR")+" €",    color:"#F0C97A", sub: costPer ? costPer+"€/invité" : "" },
-          { label:"Payé",          value:totalPaid.toLocaleString("fr-FR")+" €", color:"#27AE60", sub:pct+"% réglé" },
-          { label:"Restant",       value:(total-totalPaid).toLocaleString("fr-FR")+" €", color:total-totalPaid>0?"#E8845A":"rgba(255,255,255,0.3)", sub:"à payer" },
-          { label:"Postes",        value:budget.length,                           color:"rgba(255,255,255,0.6)", sub:Object.keys(byCategory).length+" catégories" },
+          { label:tr("Budget total"),  value:total.toLocaleString("fr-FR")+" €",    color:"#F0C97A", sub: costPer ? costPer+tr("€/invité") : "" },
+          { label:tr("Payé"),          value:totalPaid.toLocaleString("fr-FR")+" €", color:"#27AE60", sub:pct+tr("% réglé") },
+          { label:tr("Restant"),       value:(total-totalPaid).toLocaleString("fr-FR")+" €", color:total-totalPaid>0?"#E8845A":"rgba(255,255,255,0.3)", sub:tr("à payer") },
+          { label:tr("Postes"),        value:budget.length,                           color:"rgba(255,255,255,0.6)", sub:Object.keys(byCategory).length+tr(" catégories") },
         ].map(function(s,i) {
           return (
             <div key={i} style={{ background:C.card, borderRadius:12, padding:"14px 18px", border:"1px solid rgba(255,255,255,0.06)" }}>
@@ -103,8 +104,8 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {total > 0 && (
         <div style={{ marginBottom:24, background:C.card, borderRadius:12, padding:"14px 18px", border:"1px solid rgba(255,255,255,0.06)" }}>
           <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:"rgba(255,255,255,0.4)", marginBottom:8 }}>
-            <span>Progression du paiement</span>
-            <span style={{ color:"#27AE60", fontWeight:700 }}>{pct}% réglé</span>
+            <span>{tr("Progression du paiement")}</span>
+            <span style={{ color:"#27AE60", fontWeight:700 }}>{pct}{tr("% réglé")}</span>
           </div>
           <div style={{ height:8, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
             <div style={{ height:"100%", width:pct+"%", background:"linear-gradient(90deg,#27AE60,#2ecc71)", borderRadius:99, transition:"width .5s" }}/>
@@ -115,7 +116,7 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {/* ── Graphique barres par catégorie ───────────────── */}
       {chartData.length > 0 && (
         <div style={{ background:C.card, borderRadius:12, padding:"16px 20px", border:"1px solid rgba(255,255,255,0.06)", marginBottom:24 }}>
-          <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:16 }}>Répartition par poste</div>
+          <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:16 }}>{tr("Répartition par poste")}</div>
           <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
             {chartData.map(function(d) {
               var pctBar = maxVal>0 ? (d.total/maxVal*100) : 0;
@@ -140,10 +141,10 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {/* ── Actions ──────────────────────────────────────── */}
       <div style={{ display:"flex", gap:10, marginBottom:20, flexWrap:"wrap" }}>
         <button onClick={function(){ setShowAdd(true); }} style={{ padding:"9px 18px", borderRadius:10, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.1)", color:"#F0C97A", cursor:"pointer", fontSize:13, fontFamily:"inherit", fontWeight:700 }}>
-          + Ajouter une dépense
+          {tr("+ Ajouter une dépense")}
         </button>
         <button onClick={function(){ setShowTemplates(function(v){ return !v; }); }} style={{ padding:"9px 18px", borderRadius:10, border:"1px solid rgba(201,151,58,0.2)", background:showTemplates?"rgba(201,151,58,0.1)":"none", color:"rgba(255,255,255,0.55)", cursor:"pointer", fontSize:13, fontFamily:"inherit" }}>
-          ✨ Modèle mariage
+          {tr("✨ Modèle mariage")}
         </button>
       </div>
 
@@ -151,9 +152,9 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {showTemplates && (
         <div style={{ background:"rgba(201,151,58,0.05)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:12, padding:"16px 20px", marginBottom:20 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-            <div style={{ fontSize:12, fontWeight:700, color:"#F0C97A" }}>💍 Postes typiques d un mariage</div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#F0C97A" }}>{tr("💍 Postes typiques d un mariage")}</div>
             <button onClick={addAllTemplates} style={{ padding:"6px 14px", borderRadius:8, border:"none", background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontSize:11, fontFamily:"inherit", fontWeight:800 }}>
-              Tout ajouter
+              {tr("Tout ajouter")}
             </button>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(200px,1fr))", gap:6 }}>
@@ -168,7 +169,7 @@ export default function TabBudget({ ev, onUpdate, t }) {
                   fontSize:11,
                 }}>
                   <div style={{ fontWeight:600 }}>{tpl.label}</div>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginTop:1 }}>{already?"✓ Ajouté":tpl.amount.toLocaleString("fr-FR")+" € estimé"}</div>
+                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginTop:1 }}>{already?tr("✓ Ajouté"):tpl.amount.toLocaleString("fr-FR")+tr(" € estimé")}</div>
                 </button>
               );
             })}
@@ -179,10 +180,10 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {/* ── Formulaire ajout inline ───────────────────────── */}
       {showAdd && (
         <div style={{ background:C.card, border:"1px solid rgba(201,151,58,0.2)", borderRadius:12, padding:"16px 20px", marginBottom:20 }}>
-          <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,0.5)", marginBottom:12, textTransform:"uppercase", letterSpacing:1 }}>Nouvelle dépense</div>
+          <div style={{ fontSize:12, fontWeight:700, color:"rgba(255,255,255,0.5)", marginBottom:12, textTransform:"uppercase", letterSpacing:1 }}>{tr("Nouvelle dépense")}</div>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
             <div>
-              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>Catégorie</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>{tr("Catégorie")}</div>
               <select value={newLine.category} onChange={function(e){ setNewLine({...newLine,category:e.target.value}); }}
                 style={{ width:"100%", padding:"8px 10px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}>
                 {BUDGET_CATEGORIES.map(function(c){ return <option key={c.id} value={c.id}>{c.icon} {c.label}</option>; })}
@@ -196,21 +197,21 @@ export default function TabBudget({ ev, onUpdate, t }) {
             </div>
           </div>
           <div style={{ marginBottom:10 }}>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>Libellé *</div>
+            <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>{tr("Libellé *")}</div>
             <input value={newLine.label} onChange={function(e){ setNewLine({...newLine,label:e.target.value}); }}
-              placeholder="Ex: Traiteur Dupont" onKeyDown={function(e){ if(e.key==="Enter") addLine(); }}
+              placeholder={tr("Ex: Traiteur Dupont")} onKeyDown={function(e){ if(e.key==="Enter") addLine(); }}
               style={{ width:"100%", boxSizing:"border-box", padding:"8px 10px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none" }}/>
           </div>
           <div style={{ marginBottom:12 }}>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>Notes</div>
+            <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase", letterSpacing:.5 }}>{tr("Notes")}</div>
             <input value={newLine.notes} onChange={function(e){ setNewLine({...newLine,notes:e.target.value}); }}
-              placeholder="Optionnel..."
+              placeholder={tr("Optionnel...")}
               style={{ width:"100%", boxSizing:"border-box", padding:"8px 10px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none" }}/>
           </div>
           <div style={{ display:"flex", gap:8 }}>
-            <button onClick={function(){ setShowAdd(false); }} style={{ padding:"8px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Annuler</button>
+            <button onClick={function(){ setShowAdd(false); }} style={{ padding:"8px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>{tr("Annuler")}</button>
             <button onClick={addLine} disabled={!newLine.label||!newLine.amount} style={{ padding:"8px 18px", border:"none", borderRadius:8, background:newLine.label&&newLine.amount?"linear-gradient(135deg,#C9973A,#F0C97A)":"rgba(255,255,255,0.05)", color:newLine.label&&newLine.amount?"#0d0d14":"rgba(255,255,255,0.2)", cursor:newLine.label&&newLine.amount?"pointer":"not-allowed", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>
-              Ajouter
+              {tr("Ajouter")}
             </button>
           </div>
         </div>
@@ -220,10 +221,10 @@ export default function TabBudget({ ev, onUpdate, t }) {
       {budget.length === 0 && !showAdd && !showTemplates && (
         <div style={{ textAlign:"center", padding:"48px 20px", color:"rgba(255,255,255,0.3)" }}>
           <div style={{ fontSize:40, marginBottom:12 }}>💰</div>
-          <div style={{ fontSize:15, marginBottom:8, color:"rgba(255,255,255,0.4)" }}>Aucune dépense enregistrée</div>
-          <div style={{ fontSize:13, color:"rgba(255,255,255,0.25)", marginBottom:20 }}>Commencez par ajouter vos postes budgétaires</div>
+          <div style={{ fontSize:15, marginBottom:8, color:"rgba(255,255,255,0.4)" }}>{tr("Aucune dépense enregistrée")}</div>
+          <div style={{ fontSize:13, color:"rgba(255,255,255,0.25)", marginBottom:20 }}>{tr("Commencez par ajouter vos postes budgétaires")}</div>
           <button onClick={function(){ setShowTemplates(true); }} style={{ padding:"9px 20px", borderRadius:10, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.1)", color:"#F0C97A", cursor:"pointer", fontSize:13, fontFamily:"inherit" }}>
-            ✨ Utiliser le modèle mariage
+            {tr("✨ Utiliser le modèle mariage")}
           </button>
         </div>
       )}

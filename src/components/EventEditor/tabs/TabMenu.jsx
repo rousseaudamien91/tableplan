@@ -1,13 +1,14 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../../i18n";
 import { C } from "../../../constants";
 import { uid } from "../../../utils";
 
 var COURSES = [
-  { id:"appetizer", icon:"🥗", label:"Entrée" },
-  { id:"main",      icon:"🍽️", label:"Plat principal" },
-  { id:"dessert",   icon:"🍰", label:"Dessert" },
-  { id:"drinks",    icon:"🥂", label:"Boissons" },
+  { id:"appetizer", icon:"🥗", label:tr("Entrée") },
+  { id:"main",      icon:"🍽️", label:tr("Plat principal") },
+  { id:"dessert",   icon:"🍰", label:tr("Dessert") },
+  { id:"drinks",    icon:"🥂", label:tr("Boissons") },
 ];
 
 var DIET_COLORS = {
@@ -76,13 +77,13 @@ export default function TabMenu({ ev, onUpdate, t }) {
       {/* Header + onglets */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>🍽️ Menu & Plan de repas</h2>
-          <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>Définissez le menu et les choix par invité</div>
+          <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>{tr("🍽️ Menu & Plan de repas")}</h2>
+          <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>{tr("Définissez le menu et les choix par invité")}</div>
         </div>
         <div style={{ display:"flex", gap:8 }}>
           {guests.length > 0 && (
             <button onClick={exportMenuPDF} style={{ padding:"8px 14px", border:"1px solid rgba(201,151,58,0.3)", borderRadius:8, background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700 }}>
-              🖨️ PDF traiteur
+              {tr("🖨️ PDF traiteur")}
             </button>
           )}
         </div>
@@ -90,7 +91,7 @@ export default function TabMenu({ ev, onUpdate, t }) {
 
       {/* Tabs global / par invité */}
       <div style={{ display:"flex", gap:0, marginBottom:20, borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-        {[{id:"global",label:"📋 Menu global"},{id:"guests",label:"👤 Par invité"}].map(function(tab) {
+        {[{id:"global",label:tr("📋 Menu global")},{id:"guests",label:tr("👤 Par invité")}].map(function(tab) {
           var active = activeTab===tab.id;
           return (
             <button key={tab.id} onClick={function(){ setActiveTab(tab.id); }} style={{
@@ -115,12 +116,12 @@ export default function TabMenu({ ev, onUpdate, t }) {
                   <div style={{ fontSize:14, fontWeight:700, color:"#fff" }}>{course.icon} {course.label}</div>
                   <button onClick={function(){ setNewItem({...newItem,course:course.id}); setShowAdd(true); }}
                     style={{ padding:"4px 10px", border:"1px solid rgba(201,151,58,0.2)", borderRadius:6, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-                    + Ajouter
+                    {tr("+ Ajouter")}
                   </button>
                 </div>
                 {courseItems.length === 0 ? (
                   <div style={{ padding:"14px 16px", background:"rgba(255,255,255,0.02)", borderRadius:10, border:"1px dashed rgba(255,255,255,0.06)", fontSize:12, color:"rgba(255,255,255,0.2)", textAlign:"center" }}>
-                    Aucun plat défini pour ce service
+                    {tr("Aucun plat défini pour ce service")}
                   </div>
                 ) : (
                   <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
@@ -149,17 +150,17 @@ export default function TabMenu({ ev, onUpdate, t }) {
           {/* Formulaire ajout */}
           {showAdd && (
             <div style={{ background:C.card, border:"1px solid rgba(201,151,58,0.2)", borderRadius:12, padding:"16px 20px", marginBottom:20 }}>
-              <div style={{ fontSize:11, fontWeight:700, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:12 }}>Nouveau plat</div>
+              <div style={{ fontSize:11, fontWeight:700, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:12 }}>{tr("Nouveau plat")}</div>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:10, marginBottom:10 }}>
                 <div>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>Service</div>
+                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>{tr("Service")}</div>
                   <select value={newItem.course} onChange={function(e){ setNewItem({...newItem,course:e.target.value}); }}
                     style={{ width:"100%", padding:"8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}>
                     {COURSES.map(function(c){ return <option key={c.id} value={c.id}>{c.icon} {c.label}</option>; })}
                   </select>
                 </div>
                 <div>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>Régimes concernés</div>
+                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>{tr("Régimes concernés")}</div>
                   <div style={{ display:"flex", gap:4, flexWrap:"wrap" }}>
                     {["standard","vegetarian","vegan","glutenfree","halal"].map(function(d) {
                       var sel = (newItem.diets||[]).includes(d);
@@ -176,14 +177,14 @@ export default function TabMenu({ ev, onUpdate, t }) {
                 </div>
               </div>
               <input value={newItem.label} onChange={function(e){ setNewItem({...newItem,label:e.target.value}); }}
-                placeholder="Nom du plat *" onKeyDown={function(e){ if(e.key==="Enter") addItem(); }}
+                placeholder={tr("Nom du plat *")} onKeyDown={function(e){ if(e.key==="Enter") addItem(); }}
                 style={{ width:"100%", boxSizing:"border-box", padding:"8px 10px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", marginBottom:8 }}/>
               <input value={newItem.description} onChange={function(e){ setNewItem({...newItem,description:e.target.value}); }}
-                placeholder="Description (optionnel)"
+                placeholder={tr("Description (optionnel)")}
                 style={{ width:"100%", boxSizing:"border-box", padding:"8px 10px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", marginBottom:10 }}/>
               <div style={{ display:"flex", gap:8 }}>
-                <button onClick={function(){ setShowAdd(false); }} style={{ padding:"7px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Annuler</button>
-                <button onClick={addItem} style={{ padding:"7px 18px", border:"none", borderRadius:8, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>Ajouter</button>
+                <button onClick={function(){ setShowAdd(false); }} style={{ padding:"7px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>{tr("Annuler")}</button>
+                <button onClick={addItem} style={{ padding:"7px 18px", border:"none", borderRadius:8, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>{tr("Ajouter")}</button>
               </div>
             </div>
           )}
@@ -196,18 +197,18 @@ export default function TabMenu({ ev, onUpdate, t }) {
           {guests.length === 0 ? (
             <div style={{ textAlign:"center", padding:"48px 20px", color:"rgba(255,255,255,0.25)" }}>
               <div style={{ fontSize:32, marginBottom:8 }}>👤</div>
-              <div>Aucun invité — ajoutez des invités dans l'onglet Invités</div>
+              <div>{tr("Aucun invité — ajoutez des invités dans l'onglet Invités")}</div>
             </div>
           ) : items.length === 0 ? (
             <div style={{ textAlign:"center", padding:"48px 20px", color:"rgba(255,255,255,0.25)" }}>
               <div style={{ fontSize:32, marginBottom:8 }}>📋</div>
-              <div>Définissez d'abord votre menu dans l'onglet Menu global</div>
+              <div>{tr("Définissez d'abord votre menu dans l'onglet Menu global")}</div>
             </div>
           ) : (
             <div style={{ display:"flex", flexDirection:"column", gap:8 }}>
               {/* Header colonnes */}
               <div style={{ display:"grid", gridTemplateColumns:"200px repeat("+COURSES.length+",1fr)", gap:8, padding:"6px 12px" }}>
-                <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:1 }}>Invité</div>
+                <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:1 }}>{tr("Invité")}</div>
                 {COURSES.map(function(c){ return <div key={c.id} style={{ fontSize:10, color:"rgba(255,255,255,0.3)", textTransform:"uppercase", letterSpacing:1 }}>{c.icon} {c.label}</div>; })}
               </div>
               {guests.map(function(g) {
@@ -217,7 +218,7 @@ export default function TabMenu({ ev, onUpdate, t }) {
                   <div key={g.id} style={{ display:"grid", gridTemplateColumns:"200px repeat("+COURSES.length+",1fr)", gap:8, background:C.card, border:"1px solid rgba(255,255,255,0.05)", borderRadius:10, padding:"10px 12px", alignItems:"center" }}>
                     <div>
                       <div style={{ fontSize:12, fontWeight:700, color:"#fff" }}>{g.name}</div>
-                      <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginTop:1 }}>{tbl?"Table "+tbl.number:"Non placé"} {g.diet&&g.diet!=="standard"?"· "+g.diet:""}</div>
+                      <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginTop:1 }}>{tbl?tr("Table ")+tbl.number:tr("Non placé")} {g.diet&&g.diet!=="standard"?"· "+g.diet:""}</div>
                     </div>
                     {COURSES.map(function(course) {
                       var courseItems = (byCourse[course.id]||[]);
@@ -226,9 +227,9 @@ export default function TabMenu({ ev, onUpdate, t }) {
                       return (
                         <select key={course.id} value={choice} onChange={function(e){ setGuestChoice(g.id, course.id, e.target.value); }}
                           style={{ width:"100%", padding:"5px 7px", background:"#13131e", border:"1px solid rgba(255,255,255,0.08)", borderRadius:6, color:choice?"#fff":"rgba(255,255,255,0.3)", fontSize:11, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}>
-                          <option value="">— Choisir</option>
+                          <option value="">{tr("— Choisir")}</option>
                           {relevantItems.map(function(i){ return <option key={i.id} value={i.label}>{i.label}</option>; })}
-                          {courseItems.length === 0 && <option disabled>Aucun plat défini</option>}
+                          {courseItems.length === 0 && <option disabled>{tr("Aucun plat défini")}</option>}
                         </select>
                       );
                     })}

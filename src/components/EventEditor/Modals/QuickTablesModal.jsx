@@ -1,6 +1,7 @@
 /* eslint-disable */
 import { useState } from "react";
 
+import { tr } from "../../../i18n";
 // Calcule les positions optimales pour N tables dans le canvas
 function autoPlaceTables(count, canvasW, canvasH) {
   var W = (canvasW || 800);
@@ -97,8 +98,8 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
           <div>
-            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>⚡ Génération rapide</h2>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>Crée et place les tables automatiquement</div>
+            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>{tr("⚡ Génération rapide")}</h2>
+            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>{tr("Crée et place les tables automatiquement")}</div>
           </div>
           <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:20 }}>✕</button>
         </div>
@@ -109,7 +110,7 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
           {/* Nombre de tables */}
           <div>
             <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
-              NOMBRE DE TABLES
+              {tr("NOMBRE DE TABLES")}
             </label>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <button onClick={function(){ setCount(function(c){ return Math.max(1,c-1); }); }}
@@ -129,7 +130,7 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
           {/* Places par table */}
           <div>
             <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
-              PLACES PAR TABLE
+              {tr("PLACES PAR TABLE")}
             </label>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <button onClick={function(){ setCapacity(function(c){ return Math.max(1,c-1); }); }}
@@ -142,17 +143,17 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
               />
               <button onClick={function(){ setCapacity(function(c){ return Math.min(30,c+1); }); }}
                 style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
-              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>places · {count * capacity} total</span>
+              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>{tr("places ·")}{" "}{count * capacity}{" "}{tr("total")}</span>
             </div>
           </div>
 
           {/* Forme */}
           <div>
-            <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>FORME DES TABLES</label>
+            <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>{tr("FORME DES TABLES")}</label>
             <div style={{ display:"flex", gap:8 }}>
               {[
-                { id:"round", label:"⬤ Ronde" },
-                { id:"rect",  label:"▬ Rectangle" },
+                { id:"round", label:tr("⬤ Ronde") },
+                { id:"rect",  label:tr("▬ Rectangle") },
               ].map(function(s) {
                 var active = shape === s.id;
                 return (
@@ -171,7 +172,7 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
 
         {/* Aperçu miniature */}
         <div style={{ background:"#0a0604", borderRadius:12, border:"1px solid rgba(201,151,58,0.12)", padding:8, marginBottom:20 }}>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:6, textAlign:"center", letterSpacing:1, textTransform:"uppercase" }}>Aperçu du placement</div>
+          <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:6, textAlign:"center", letterSpacing:1, textTransform:"uppercase" }}>{tr("Aperçu du placement")}</div>
           <svg viewBox="0 0 300 180" style={{ width:"100%", display:"block" }}>
             <rect width="300" height="180" fill="#0a0604"/>
             {/* Grille légère */}
@@ -196,16 +197,16 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
         {/* Actions */}
         <div style={{ display:"flex", gap:10 }}>
           <button onClick={onClose} style={{ flex:1, padding:"11px", border:"1px solid rgba(255,255,255,0.1)", borderRadius:10, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:13, fontFamily:"inherit" }}>
-            Annuler
+            {tr("Annuler")}
           </button>
           <button onClick={handleGenerate} style={{ flex:2, padding:"11px", border:"none", borderRadius:10, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:13, fontFamily:"inherit" }}>
-            ⚡ Générer {count} tables
+            {tr("⚡ Générer")}{" "}{count}{" "}{tr("tables")}
           </button>
         </div>
         {onAddSingle && (
           <div style={{ textAlign:"center", marginTop:10 }}>
             <button onClick={function(){ onClose(); onAddSingle(); }} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:11, fontFamily:"inherit", textDecoration:"underline" }}>
-              Ajouter une seule table manuellement →
+              {tr("Ajouter une seule table manuellement →")}
             </button>
           </div>
         )}

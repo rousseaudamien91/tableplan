@@ -1,6 +1,7 @@
 /* eslint-disable */
 import Btn from "../ui/Btn";
 
+import { tr } from "../../../i18n";
 const TABS = [
   { id:"plan",     icon:"🗺️" },
   { id:"guests",   icon:"👥" },
@@ -10,10 +11,10 @@ const TABS = [
 
 export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTable, onAddGuest, t }) {
   var labels = {
-    plan:     t && t.tabPlan     || "Plan",
-    guests:   t && t.tabGuests   || "Invités",
-    budget:   t && t.tabBudget   || "Budget",
-    settings: t && t.tabSettings || "Paramètres",
+    plan:     t && t.tabPlan     || tr("Plan"),
+    guests:   t && t.tabGuests   || tr("Invités"),
+    budget:   t && t.tabBudget   || tr("Budget"),
+    settings: t && t.tabSettings || tr("Paramètres"),
   };
 
   return (
@@ -30,7 +31,7 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
         borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer",
         fontSize:13, padding:"5px 10px", fontFamily:"inherit",
         marginRight:8, display:"flex", alignItems:"center", gap:4,
-      }}>← {t && t.back || "Retour"}</button>
+      }}>← {t && t.back || tr("Retour")}</button>
 
       {/* Nom événement */}
       <span style={{ color:"#F0C97A", fontWeight:700, fontSize:14, marginRight:12, maxWidth:180, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
@@ -61,12 +62,12 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
       {/* Actions contextuelles */}
       {activeTab === "plan" && (
         <Btn size="sm" onClick={onAddTable}>
-          + {t && t.addTable || "Table"}
+          + {t && t.addTable || tr("Table")}
         </Btn>
       )}
       {activeTab === "guests" && (
         <Btn size="sm" onClick={onAddGuest}>
-          + {t && t.addGuest || "Invité"}
+          + {t && t.addGuest || tr("Invité")}
         </Btn>
       )}
     </div>

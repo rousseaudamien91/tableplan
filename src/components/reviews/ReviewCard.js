@@ -1,5 +1,6 @@
 /* eslint-disable */
 import React, { useState } from "react";
+import { tr } from "../../i18n";
 import { db } from "../../firebase";
 
 import {
@@ -24,13 +25,13 @@ const NPSWidget = () => {
   };
 
   if (submitted) {
-    return <p style={styles.thanks}>Merci pour votre retour !</p>;
+    return <p style={styles.thanks}>{tr("Merci pour votre retour !")}</p>;
   }
 
   return (
     <div style={styles.container}>
-      <h3 style={styles.title}>Votre avis compte</h3>
-      <p style={styles.subtitle}>Sur une échelle de 0 à 10</p>
+      <h3 style={styles.title}>{tr("Votre avis compte")}</h3>
+      <p style={styles.subtitle}>{tr("Sur une échelle de 0 à 10")}</p>
 
       <div style={styles.scores}>
         {[...Array(11).keys()].map((n) => (
@@ -49,7 +50,7 @@ const NPSWidget = () => {
       </div>
 
       <button style={styles.submit} onClick={submitNPS}>
-        Envoyer
+        {tr("Envoyer")}
       </button>
     </div>
   );

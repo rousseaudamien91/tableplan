@@ -1,6 +1,7 @@
 /* eslint-disable */
 import Btn from "../ui/Btn";
 
+import { tr } from "../../i18n";
 const TABS = [
   { id:"plan",     icon:"🗺️" },
   { id:"guests",   icon:"👥" },
@@ -10,12 +11,12 @@ const TABS = [
 
 export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTable, onAddGuest, onToggleAI, showAI, savedAt, onUndo, onRedo, canUndo, canRedo, onFullscreen, fullscreen, t }) {
   var labels = {
-    plan:     t && t.tabPlan     || "Plan",
-    guests:   t && t.tabGuests   || "Invités",
-    menu:     t && t.tabMenu     || "Menu",
-    budget:   t && t.tabBudget   || "Budget",
-    todo:     t && t.tabTodo     || "Checklist",
-    settings: t && t.tabSettings || "Paramètres",
+    plan:     t && t.tabPlan     || tr("Plan"),
+    guests:   t && t.tabGuests   || tr("Invités"),
+    menu:     t && t.tabMenu     || tr("Menu"),
+    budget:   t && t.tabBudget   || tr("Budget"),
+    todo:     t && t.tabTodo     || tr("Checklist"),
+    settings: t && t.tabSettings || tr("Paramètres"),
   };
 
   return (
@@ -32,7 +33,7 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
         borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer",
         fontSize:13, padding:"5px 10px", fontFamily:"inherit",
         marginRight:8, display:"flex", alignItems:"center", gap:4,
-      }}>← {t && t.back || "Retour"}</button>
+      }}>← {t && t.back || tr("Retour")}</button>
 
       {/* Nom événement */}
       <span style={{ color:"#F0C97A", fontWeight:700, fontSize:14, marginRight:12, maxWidth:180, overflow:"hidden", textOverflow:"ellipsis", whiteSpace:"nowrap" }}>
@@ -43,7 +44,7 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
       {savedAt && (
         <div style={{ fontSize:10, color:"rgba(39,174,96,0.7)", display:"flex", alignItems:"center", gap:4, marginRight:8, flexShrink:0 }}>
           <span style={{ width:6, height:6, borderRadius:"50%", background:"#27AE60", display:"inline-block" }}/>
-          Sauvegardé
+          {tr("Sauvegardé")}
         </div>
       )}
 
@@ -69,11 +70,11 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
       <div style={{ flex:1 }}/>
 
       {/* Undo / Redo */}
-      <button onClick={onUndo} disabled={!canUndo} title="Annuler (Ctrl+Z)" style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:"none", color:canUndo?"rgba(255,255,255,0.5)":"rgba(255,255,255,0.15)", cursor:canUndo?"pointer":"not-allowed", fontSize:14 }}>↩</button>
-      <button onClick={onRedo} disabled={!canRedo} title="Rétablir (Ctrl+Y)" style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:"none", color:canRedo?"rgba(255,255,255,0.5)":"rgba(255,255,255,0.15)", cursor:canRedo?"pointer":"not-allowed", fontSize:14, marginRight:4 }}>↪</button>
+      <button onClick={onUndo} disabled={!canUndo} title={tr("Annuler (Ctrl+Z)")} style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:"none", color:canUndo?"rgba(255,255,255,0.5)":"rgba(255,255,255,0.15)", cursor:canUndo?"pointer":"not-allowed", fontSize:14 }}>↩</button>
+      <button onClick={onRedo} disabled={!canRedo} title={tr("Rétablir (Ctrl+Y)")} style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:"none", color:canRedo?"rgba(255,255,255,0.5)":"rgba(255,255,255,0.15)", cursor:canRedo?"pointer":"not-allowed", fontSize:14, marginRight:4 }}>↪</button>
 
       {/* Plein écran plan */}
-      <button onClick={onFullscreen} title={fullscreen?"Quitter le plein écran":"Mode présentation"} style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:fullscreen?"rgba(201,151,58,0.15)":"none", color:fullscreen?"#F0C97A":"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:13, marginRight:4 }}>
+      <button onClick={onFullscreen} title={fullscreen?tr("Quitter le plein écran"):tr("Mode présentation")} style={{ padding:"4px 8px", borderRadius:6, border:"1px solid rgba(255,255,255,0.08)", background:fullscreen?"rgba(201,151,58,0.15)":"none", color:fullscreen?"#F0C97A":"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:13, marginRight:4 }}>
         {fullscreen ? "⊠" : "⊡"}
       </button>
 
@@ -93,12 +94,12 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
       {/* Actions contextuelles */}
       {activeTab === "plan" && (
         <Btn size="sm" onClick={onAddTable}>
-          + {t && t.addTable || "Table"}
+          + {t && t.addTable || tr("Table")}
         </Btn>
       )}
       {activeTab === "guests" && (
         <Btn size="sm" onClick={onAddGuest}>
-          + {t && t.addGuest || "Invité"}
+          + {t && t.addGuest || tr("Invité")}
         </Btn>
       )}
     </div>

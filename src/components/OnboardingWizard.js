@@ -1,5 +1,6 @@
 /* eslint-disable */
 import Btn   from "./ui/Btn";
+import { tr } from "../i18n";
 import Field from "./ui/Field";
 import Input from "./ui/Input";
 import Select from "./ui/Select";
@@ -42,24 +43,24 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
   };
 
   return (
-    <Modal open={true} onClose={onSkip} title={t.onboardingTitle || "Nouvel événement"}>
+    <Modal open={true} onClose={onSkip} title={t.onboardingTitle || tr("Nouvel événement")}>
       <div style={{ padding: "4px 2px" }}>
 
         {/* STEP 1 — Nom */}
         {step === 1 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <Field label={t.onboardingName || "Nom de l'événement"}>
+            <Field label={t.onboardingName || tr("Nom de l'événement")}>
               <Input
                 value={data.name}
                 onChange={(e) => setData({ ...data, name: e.target.value })}
-                placeholder={t.onboardingPlaceholder || "Ex : Mariage Dupont × Martin"}
+                placeholder={t.onboardingPlaceholder || tr("Ex : Mariage Dupont × Martin")}
               />
             </Field>
             <Btn size="md" onClick={next} disabled={!data.name}>
-              {t.next || "Suivant →"}
+              {t.next || tr("Suivant →")}
             </Btn>
             <Btn variant="ghost" onClick={onSkip}>
-              {t.skip || "Passer"}
+              {t.skip || tr("Passer")}
             </Btn>
           </div>
         )}
@@ -67,7 +68,7 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
         {/* STEP 2 — Date */}
         {step === 2 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <Field label={t.onboardingDate || "Date"}>
+            <Field label={t.onboardingDate || tr("Date")}>
               <Input
                 type="date"
                 value={data.date}
@@ -75,8 +76,8 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
               />
             </Field>
             <div style={{ display: "flex", gap: 10 }}>
-              <Btn variant="ghost" onClick={prev}>{t.back || "← Retour"}</Btn>
-              <Btn size="md" onClick={next}>{t.next || "Suivant →"}</Btn>
+              <Btn variant="ghost" onClick={prev}>{t.back || tr("← Retour")}</Btn>
+              <Btn size="md" onClick={next}>{t.next || tr("Suivant →")}</Btn>
             </div>
           </div>
         )}
@@ -84,7 +85,7 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
         {/* STEP 3 — Type d'événement */}
         {step === 3 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <Field label={t.onboardingType || "Type d'événement"}>
+            <Field label={t.onboardingType || tr("Type d'événement")}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                 {Object.entries(EVENT_THEMES).map(([k, v]) => (
                   <button
@@ -113,8 +114,8 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
               </div>
             </Field>
             <div style={{ display: "flex", gap: 10 }}>
-              <Btn variant="ghost" onClick={prev}>{t.back || "← Retour"}</Btn>
-              <Btn size="md" onClick={next}>{t.next || "Suivant →"}</Btn>
+              <Btn variant="ghost" onClick={prev}>{t.back || tr("← Retour")}</Btn>
+              <Btn size="md" onClick={next}>{t.next || tr("Suivant →")}</Btn>
             </div>
           </div>
         )}
@@ -122,20 +123,20 @@ export default function OnboardingWizard({ onSkip, onComplete }) {
         {/* STEP 4 — Forme de salle */}
         {step === 4 && (
           <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-            <Field label={t.onboardingShape || "Forme de la salle"}>
+            <Field label={t.onboardingShape || tr("Forme de la salle")}>
               <Select
                 value={data.roomShape}
                 onChange={(e) => setData({ ...data, roomShape: e.target.value })}
               >
-                <option value="rectangle">{t.shapeRectangle || "Rectangle"}</option>
-                <option value="carre">{t.shapeSquare || "Carré"}</option>
-                <option value="ronde">{t.shapeRound || "Ronde"}</option>
+                <option value="rectangle">{t.shapeRectangle || tr("Rectangle")}</option>
+                <option value="carre">{t.shapeSquare || tr("Carré")}</option>
+                <option value="ronde">{t.shapeRound || tr("Ronde")}</option>
                 <option value="u">{t.shapeU || "En U"}</option>
               </Select>
             </Field>
             <div style={{ display: "flex", gap: 10 }}>
-              <Btn variant="ghost" onClick={prev}>{t.back || "← Retour"}</Btn>
-              <Btn size="md" onClick={finish}>{t.finish || "🚀 Créer"}</Btn>
+              <Btn variant="ghost" onClick={prev}>{t.back || tr("← Retour")}</Btn>
+              <Btn size="md" onClick={finish}>{t.finish || tr("🚀 Créer")}</Btn>
             </div>
           </div>
         )}

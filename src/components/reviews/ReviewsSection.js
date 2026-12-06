@@ -1,5 +1,6 @@
 /* eslint-disable */
 import React, { useEffect, useState } from "react";
+import { tr } from "../../i18n";
 import { db } from "../../firebase";
 import { collection, query, where, orderBy, getDocs } from "firebase/firestore";
 
@@ -58,7 +59,7 @@ function ReviewCard({ review }) {
         </div>
         <div style={{ flex:1 }}>
           <div style={{ fontWeight:700, fontSize:14, color:"#ffffff" }}>
-            {review.userName || "Utilisateur"}
+            {review.userName || tr("Utilisateur")}
           </div>
           <div style={{ fontSize:11, color: C.muted, marginTop:2 }}>
             {date}
@@ -102,10 +103,10 @@ function EmptyState({ t }) {
     }}>
       <div style={{ fontSize:40, marginBottom:16 }}>⭐</div>
       <div style={{ fontWeight:700, fontSize:16, color:"rgba(255,255,255,0.6)", marginBottom:8 }}>
-        {t && t.reviewsEmptyTitle || "Aucun avis pour le moment"}
+        {t && t.reviewsEmptyTitle || tr("Aucun avis pour le moment")}
       </div>
       <div style={{ fontSize:13, color:"rgba(255,255,255,0.35)" }}>
-        {t && t.reviewsEmptySubtitle || "Les premiers avis apparaîtront bientôt."}
+        {t && t.reviewsEmptySubtitle || tr("Les premiers avis apparaîtront bientôt.")}
       </div>
     </div>
   );
@@ -155,13 +156,13 @@ var ReviewsSection = function(props) {
         {/* Header */}
         <div style={{ textAlign:"center", marginBottom:48 }}>
           <p style={{ fontSize:12, letterSpacing:4, textTransform:"uppercase", color: C.muted, marginBottom:12 }}>
-            {t && t.reviewsTitle || "Avis des utilisateurs"}
+            {t && t.reviewsTitle || tr("Avis des utilisateurs")}
           </p>
           <h2 style={{
             fontSize:"clamp(28px,4vw,42px)", fontWeight:800,
             fontFamily:"Georgia, serif", marginBottom:0, lineHeight:1.2,
           }}>
-            {t && t.reviewsSubtitle || "Ce qu'ils en pensent"}
+            {t && t.reviewsSubtitle || tr("Ce qu'ils en pensent")}
           </h2>
         </div>
 
@@ -177,7 +178,7 @@ var ReviewsSection = function(props) {
             <div style={{ textAlign:"center" }}>
               <div style={{ fontSize:36, fontWeight:800, color: C.gold }}>{stats.avg}</div>
               <div style={{ fontSize:11, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
-                {t && t.reviewsAvg || "Note moyenne"} / 10
+                {t && t.reviewsAvg || tr("Note moyenne")} / 10
               </div>
             </div>
             <div style={{ width:1, background: C.border }}/>
@@ -186,7 +187,7 @@ var ReviewsSection = function(props) {
                 {stats.nps > 0 ? "+" : ""}{stats.nps}
               </div>
               <div style={{ fontSize:11, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
-                {t && t.reviewsNps || "Score NPS"}
+                {t && t.reviewsNps || tr("Score NPS")}
               </div>
             </div>
             <div style={{ width:1, background: C.border }}/>
@@ -202,7 +203,7 @@ var ReviewsSection = function(props) {
         {/* Liste ou empty state */}
         {loading ? (
           <div style={{ textAlign:"center", padding:"40px 0", color: C.muted, fontSize:14 }}>
-            ⏳ {t && t.loading || "Chargement…"}
+            ⏳ {t && t.loading || tr("Chargement…")}
           </div>
         ) : reviews.length > 0 ? (
           <div style={{

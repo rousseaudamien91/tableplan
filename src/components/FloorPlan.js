@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useRef, useEffect, useCallback } from "react";
+import { tr } from "../i18n";
 import { C } from "../theme";
 import { DIET_OPTIONS, THEMES_CONFIG } from "../constants";
 import { dietInfo } from "../utils";
@@ -11,10 +12,10 @@ import { Btn } from "./UI";
 
 // Tailles de salle proposées (unités du plan). 800×560 = ~35 tables de 8 (≈280 places).
 const PLAN_SIZES = [
-  { id:"S",  label:"Salle normale",      W:800,  H:560  },
-  { id:"M",  label:"Grande salle",       W:1200, H:840  },
-  { id:"L",  label:"Très grande salle",  W:1600, H:1120 },
-  { id:"XL", label:"Salle géante",       W:2200, H:1540 },
+  { id:"S",  label:tr("Salle normale"),      W:800,  H:560  },
+  { id:"M",  label:tr("Grande salle"),       W:1200, H:840  },
+  { id:"L",  label:tr("Très grande salle"),  W:1600, H:1120 },
+  { id:"XL", label:tr("Salle géante"),       W:2200, H:1540 },
 ];
 function planSize(ev) {
   return { W: (ev && ev.planW) || 800, H: (ev && ev.planH) || 560 };
@@ -99,30 +100,30 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
     <div>
       {/* Toolbar */}
       <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap", alignItems:"center" }}>
-        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12,letterSpacing:.5}}>FORME DE LA SALLE</span>
+        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12,letterSpacing:.5}}>{tr("FORME DE LA SALLE")}</span>
         <div style={{flex:1}}/>
         <Btn small variant={mode==="draw"?"primary":"ghost"} onClick={()=>{setMode(mode==="draw"?"view":"draw");setDrawing([])}}>
-          {mode==="draw" ? "✏️ Annuler dessin" : "✏️ Dessiner"}
+          {mode==="draw" ? tr("✏️ Annuler dessin") : tr("✏️ Dessiner")}
         </Btn>
         <Btn small variant={mode==="edit"?"primary":"ghost"} onClick={()=>setMode(mode==="edit"?"view":"edit")}>
-          {mode==="edit" ? "✔ Terminer" : "⦿ Modifier points"}
+          {mode==="edit" ? tr("✔ Terminer") : tr("⦿ Modifier points")}
         </Btn>
         <div style={{width:1,height:20,background:C.border}}/>
-        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12}}>Présets :</span>
-        <Btn small variant="muted" onClick={presetRectangle}>▭ Rect</Btn>
+        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12}}>{tr("Présets :")}</span>
+        <Btn small variant="muted" onClick={presetRectangle}>{tr("▭ Rect")}</Btn>
         <Btn small variant="muted" onClick={presetL}>⌐ L</Btn>
         <Btn small variant="muted" onClick={presetU}>U</Btn>
-        <Btn small variant="muted" onClick={presetHex}>⬡ Hex</Btn>
+        <Btn small variant="muted" onClick={presetHex}>{tr("⬡ Hex")}</Btn>
       </div>
 
       {mode === "draw" && (
         <div style={{background:C.gold+"18",border:`1px solid ${C.gold}44`,borderRadius:8,padding:"8px 14px",marginBottom:10,fontSize:12,color:"#C9973A"}}>
-          Cliquez pour ajouter des points · Cliquez près du premier point pour fermer la forme ({drawing.length} points placés)
+          {tr("Cliquez pour ajouter des points · Cliquez près du premier point pour fermer la forme (")}{drawing.length}{" "}{tr("points placés)")}
         </div>
       )}
       {mode === "edit" && (
         <div style={{background:C.blue+"18",border:`1px solid ${C.blue}44`,borderRadius:8,padding:"8px 14px",marginBottom:10,fontSize:12,color:C.blue}}>
-          Glissez les points dorés pour modifier la forme de la salle
+          {tr("Glissez les points dorés pour modifier la forme de la salle")}
         </div>
       )}
 
@@ -354,7 +355,7 @@ ${seated.length}/${tbl.capacity} places`}</title>
                     setEditingLabel(null);
                   }}
                   autoFocus
-                  placeholder="Label..."
+                  placeholder={tr("Label...")}
                   style={{ width:"100%", boxSizing:"border-box", padding:"3px 6px", background:"#18182a", border:"1px solid #C9973A", borderRadius:4, color:"#fff", fontSize:11, fontFamily:"Georgia,serif", outline:"none" }}
                 />
               </foreignObject>

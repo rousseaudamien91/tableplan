@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from "react";
+import { tr } from "./i18n";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "firebase/auth";
 import { db } from "./firebase";
 import { collection, onSnapshot, setDoc, deleteDoc, doc } from "firebase/firestore";
@@ -87,7 +88,7 @@ export default function App() {
     } catch(e) {
       console.error("Save error:", e);
       setSaveError(e.code === "permission-denied"
-        ? "Enregistrement refusé : la limite de votre formule est atteinte."
+        ? tr("Enregistrement refusé : la limite de votre formule est atteinte.")
         : "Enregistrement impossible (connexion ?). Vos dernières modifications ne sont pas sauvegardées.");
     }
   }
@@ -99,7 +100,7 @@ export default function App() {
       setEvents(prev => prev.filter(e => e.id !== ev.id));
     } catch(e) {
       console.error("Delete error:", e);
-      setSaveError("Suppression impossible (connexion ?).");
+      setSaveError(tr("Suppression impossible (connexion ?)."));
     }
   }
 
@@ -113,10 +114,10 @@ export default function App() {
       id: "guest-demo", ownerId: "guest", name: "Mon événement démo",
       date: new Date().toISOString().slice(0,10), type: "mariage", plan: "guest",
       roomShape: [{x:60,y:60},{x:740,y:60},{x:740,y:520},{x:60,y:520}],
-      tables: [{id:"t1",number:1,capacity:5,shape:"round",label:"Table 1",x:300,y:280,guests:[]}],
+      tables: [{id:"t1",number:1,capacity:5,shape:"round",label:tr("Table 1"),x:300,y:280,guests:[]}],
       guests: [], constraints: [], menu: null,
     };
-    setUser({ id:"guest", name:"Visiteur", email:"", photoURL:null, avatar:"👤", role:"guest", plan:"guest", subscriptionStatus:"guest" });
+    setUser({ id:"guest", name:tr("Visiteur"), email:"", photoURL:null, avatar:"👤", role:"guest", plan:"guest", subscriptionStatus:"guest" });
     setFbUser({ uid:"guest" });
     setEvents([gev]);
     setEventsLoaded(true);
@@ -140,8 +141,8 @@ export default function App() {
     var nbAvant   = avant ? (avant.guests || []).length : 0;
     // Même logique que firestore.rules : au-delà de la formule, on peut modifier mais pas ajouter d'invités
     if (!guestMode && nbInvites > offre.maxGuests && nbInvites > nbAvant) {
-      setSaveError("Formule " + offre.label + " : " + offre.maxGuests + " invités maximum. "
-        + "Passez à une formule supérieure ou utilisez un code promo depuis le tableau de bord.");
+      setSaveError(tr("Formule ") + offre.label + " : " + offre.maxGuests + tr(" invités maximum. ")
+        + tr("Passez à une formule supérieure ou utilisez un code promo depuis le tableau de bord."));
       return;
     }
     setEvents(prev => prev.map(e => e.id === updatedEv.id ? updatedEv : e));
@@ -160,7 +161,7 @@ export default function App() {
   // ── États ──
   if (fbUser === undefined) return (
     <div style={{minHeight:"100vh",background:"#120C08",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>⏳ Chargement...</div>
+      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>{tr("⏳ Chargement...")}</div>
     </div>
   );
 
@@ -170,7 +171,7 @@ export default function App() {
 
   if (!eventsLoaded && !guestMode) return (
     <div style={{minHeight:"100vh",background:"#120C08",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>⏳ Chargement des événements...</div>
+      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>{tr("⏳ Chargement des événements...")}</div>
     </div>
   );
 

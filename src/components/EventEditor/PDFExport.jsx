@@ -1,6 +1,7 @@
 /* eslint-disable */
 import { C } from "../../constants";
 
+import { tr } from "../../i18n";
 // ═══════════════════════════════════════════════════════════════
 // PDF EXPORT — Plan de salle + Cartons de placement
 // Utilise window.print() avec une feuille de style dédiée
@@ -53,13 +54,13 @@ export function exportPlaceCardsPDF(ev) {
   var placed  = guests.filter(function(g){ return g.tableId; });
 
   if (placed.length === 0) {
-    alert("Aucun invité placé — ajoutez des invités et assignez-les à des tables d'abord.");
+    alert(tr("Aucun invité placé — ajoutez des invités et assignez-les à des tables d'abord."));
     return;
   }
 
   var cards = placed.map(function(g) {
     var tbl = tables.find(function(t){ return t.id === g.tableId; });
-    var tableLabel = tbl ? "Table " + tbl.number + (tbl.label ? " — " + tbl.label : "") : "";
+    var tableLabel = tbl ? tr("Table ") + tbl.number + (tbl.label ? " — " + tbl.label : "") : "";
     var dietEmoji = { vegetarian:"🥦", vegan:"🌱", glutenfree:"🌾", halal:"☪️", kosher:"✡️", lactosefree:"🥛" }[g.diet] || "";
     return "<div style='display:inline-block;width:220px;height:120px;margin:8px;padding:16px 20px;border:2px solid #C9973A;border-radius:12px;font-family:Georgia,serif;vertical-align:top;page-break-inside:avoid;box-sizing:border-box'>" +
       "<div style='font-size:20px;font-weight:800;color:#1a1a1a;margin-bottom:4px;line-height:1.2'>" + g.name + "</div>" +

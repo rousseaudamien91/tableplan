@@ -1,12 +1,13 @@
 /* eslint-disable */
 import { useState } from "react";
 
+import { tr } from "../../../i18n";
 var BASE_URL = typeof window !== "undefined" ? window.location.origin : "https://tableplan-seven.vercel.app";
 
-var DEFAULT_SUBJECT = function(evName) { return "Invitation — " + (evName || "Mon événement"); };
+var DEFAULT_SUBJECT = function(evName) { return tr("Invitation — ") + (evName || tr("Mon événement")); };
 
 var DEFAULT_MESSAGE = function(evName, evDate) {
-  return "Bonjour {{prenom}},\n\nVous êtes cordialement invité(e) à " + (evName||"notre événement") + (evDate ? " le " + evDate : "") + ".\n\nMerci de confirmer votre présence en cliquant sur le lien ci-dessous :\n{{lien_rsvp}}\n\nÀ très bientôt !";
+  return "Bonjour {{prenom}},\n\nVous êtes cordialement invité(e) à " + (evName||tr("notre événement")) + (evDate ? " le " + evDate : "") + ".\n\nMerci de confirmer votre présence en cliquant sur le lien ci-dessous :\n{{lien_rsvp}}\n\nÀ très bientôt !";
 };
 
 function buildRsvpLink(ev, contact) {
@@ -24,7 +25,7 @@ function buildMessage(template, contact, ev) {
   return template
     .replace(/{{prenom}}/g,    prenom)
     .replace(/{{nom}}/g,       contact.name || "")
-    .replace(/{{evenement}}/g, ev && ev.name ? ev.name : "l'événement")
+    .replace(/{{evenement}}/g, ev && ev.name ? ev.name : tr("l'événement"))
     .replace(/{{date}}/g,      ev && ev.date ? ev.date : "")
     .replace(/{{lien_rsvp}}/g, rsvpLink);
 }
@@ -117,9 +118,9 @@ export default function InviteModal({ open, onClose, ev, user }) {
 
   // Aperçu du message avec Alice en exemple
   var preview = message
-    .replace(/{{prenom}}/g,    "Alice")
-    .replace(/{{nom}}/g,       "Alice Martin")
-    .replace(/{{evenement}}/g, ev && ev.name ? ev.name : "Mon événement")
+    .replace(/{{prenom}}/g,    tr("Alice"))
+    .replace(/{{nom}}/g,       tr("Alice Martin"))
+    .replace(/{{evenement}}/g, ev && ev.name ? ev.name : tr("Mon événement"))
     .replace(/{{date}}/g,      ev && ev.date ? ev.date : "01/06/2026")
     .replace(/{{lien_rsvp}}/g, BASE_URL + "/join/userId___eventId?name=Alice%20Martin");
 
@@ -133,7 +134,7 @@ export default function InviteModal({ open, onClose, ev, user }) {
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", padding:"20px 24px 0" }}>
           <div>
-            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>💌 Envoyer des invitations</h2>
+            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>{tr("💌 Envoyer des invitations")}</h2>
             <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>{ev && ev.name}</div>
           </div>
           <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:20 }}>✕</button>
@@ -142,9 +143,9 @@ export default function InviteModal({ open, onClose, ev, user }) {
         {/* Tabs */}
         <div style={{ display:"flex", padding:"12px 24px 0", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
           {[
-            { id:"compose", label:"✏️ Message" },
-            { id:"import",  label:"📋 Contacts" },
-            { id:"send",    label:"🚀 Envoyer" + (parsed.length>0 ? " ("+parsed.length+")" : "") },
+            { id:"compose", label:tr("✏️ Message") },
+            { id:"import",  label:tr("📋 Contacts") },
+            { id:"send",    label:tr("🚀 Envoyer") + (parsed.length>0 ? " ("+parsed.length+")" : "") },
           ].map(function(t) {
             var active = tab === t.id;
             return (
@@ -164,13 +165,13 @@ export default function InviteModal({ open, onClose, ev, user }) {
           {tab === "compose" && (
             <div style={{ display:"flex", flexDirection:"column", gap:16 }}>
               <div>
-                <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:6 }}>OBJET DU MAIL</label>
+                <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:6 }}>{tr("OBJET DU MAIL")}</label>
                 <input value={subject} onChange={function(e){ setSubject(e.target.value); }}
                   style={{ width:"100%", boxSizing:"border-box", padding:"10px 14px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:13, fontFamily:"inherit", outline:"none" }}
                 />
               </div>
               <div>
-                <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:4 }}>CORPS DU MESSAGE</label>
+                <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:4 }}>{tr("CORPS DU MESSAGE")}</label>
                 <div style={{ fontSize:11, color:"rgba(255,255,255,0.3)", marginBottom:8, lineHeight:1.6 }}>
                   Variables : <span style={{color:"#F0C97A"}}>{"{{prenom}}"}</span> <span style={{color:"#F0C97A"}}>{"{{nom}}"}</span> <span style={{color:"#F0C97A"}}>{"{{evenement}}"}</span> <span style={{color:"#F0C97A"}}>{"{{date}}"}</span> <span style={{color:"#F0C97A"}}>{"{{lien_rsvp}}"}</span>
                 </div>
@@ -181,11 +182,11 @@ export default function InviteModal({ open, onClose, ev, user }) {
               </div>
               {/* Aperçu */}
               <div style={{ background:"rgba(201,151,58,0.05)", border:"1px solid rgba(201,151,58,0.12)", borderRadius:10, padding:"14px 16px" }}>
-                <div style={{ fontSize:10, color:"rgba(201,151,58,0.6)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>Aperçu</div>
+                <div style={{ fontSize:10, color:"rgba(201,151,58,0.6)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>{tr("Aperçu")}</div>
                 <pre style={{ fontSize:12, color:"rgba(255,255,255,0.55)", lineHeight:1.8, margin:0, whiteSpace:"pre-wrap", fontFamily:"inherit" }}>{preview}</pre>
               </div>
               <button onClick={function(){ setTab("import"); }} style={{ padding:"11px", background:"linear-gradient(135deg,#C9973A,#F0C97A)", border:"none", borderRadius:10, color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:13, fontFamily:"inherit" }}>
-                Continuer → Ajouter des contacts
+                {tr("Continuer → Ajouter des contacts")}
               </button>
             </div>
           )}
@@ -198,14 +199,14 @@ export default function InviteModal({ open, onClose, ev, user }) {
               {withEmail.length > 0 && (
                 <div style={{ background:"rgba(39,174,96,0.06)", border:"1px solid rgba(39,174,96,0.2)", borderRadius:10, padding:"14px 16px" }}>
                   <div style={{ fontSize:12, fontWeight:700, color:"#27AE60", marginBottom:8 }}>
-                    ✅ {withEmail.length} invité{withEmail.length>1?"s":""} ont déjà un email dans cet événement
+                    ✅ {withEmail.length}{" "}{tr("invité")}{withEmail.length>1?"s":""}{" "}{tr("ont déjà un email dans cet événement")}
                   </div>
                   <div style={{ fontSize:11, color:"rgba(255,255,255,0.45)", marginBottom:10 }}>
                     {withEmail.slice(0,4).map(function(g){ return g.name; }).join(", ")}
                     {withEmail.length > 4 ? " +" + (withEmail.length-4) + " autres" : ""}
                   </div>
                   <button onClick={useExistingGuests} style={{ padding:"7px 14px", background:"rgba(39,174,96,0.15)", border:"1px solid rgba(39,174,96,0.3)", borderRadius:8, color:"#27AE60", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700 }}>
-                    Utiliser ces invités →
+                    {tr("Utiliser ces invités →")}
                   </button>
                 </div>
               )}
@@ -213,13 +214,13 @@ export default function InviteModal({ open, onClose, ev, user }) {
               {/* Ou coller des contacts */}
               <div>
                 <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:6 }}>
-                  OU COLLER UNE LISTE DE CONTACTS
+                  {tr("OU COLLER UNE LISTE DE CONTACTS")}
                 </label>
                 <div style={{ fontSize:11, color:"rgba(255,255,255,0.3)", marginBottom:8, lineHeight:1.7 }}>
                   Un contact par ligne, format libre :<br/>
-                  <span style={{color:"rgba(255,255,255,0.5)"}}>Alice Martin, alice@mail.fr</span><br/>
-                  <span style={{color:"rgba(255,255,255,0.5)"}}>bob@mail.fr</span><br/>
-                  <span style={{color:"rgba(255,255,255,0.5)"}}>Claire Simon, +33612345678, claire@mail.fr</span>
+                  <span style={{color:"rgba(255,255,255,0.5)"}}>{tr("Alice Martin, alice@mail.fr")}</span><br/>
+                  <span style={{color:"rgba(255,255,255,0.5)"}}>{tr("bob@mail.fr")}</span><br/>
+                  <span style={{color:"rgba(255,255,255,0.5)"}}>{tr("Claire Simon, +33612345678, claire@mail.fr")}</span>
                 </div>
                 <textarea value={rawText} onChange={function(e){ setRawText(e.target.value); setParsed([]); }}
                   rows={7} placeholder={"Alice Martin, alice@mail.fr\nBob Dupont, bob@mail.fr\n+33612345678, claire@mail.fr"}
@@ -239,7 +240,7 @@ export default function InviteModal({ open, onClose, ev, user }) {
 
               {/* Comment ça marche */}
               <div style={{ background:"rgba(201,151,58,0.07)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:10, padding:"12px 16px", fontSize:12, color:"rgba(255,255,255,0.55)", lineHeight:1.7 }}>
-                <b style={{color:"#F0C97A"}}>Comment ça fonctionne :</b><br/>
+                <b style={{color:"#F0C97A"}}>{tr("Comment ça fonctionne :")}</b><br/>
                 Chaque clic ouvre votre application mail (Gmail, Outlook…) avec le message pré-rempli. Vous n'avez qu'à cliquer "Envoyer" depuis votre propre boite mail.
               </div>
 
@@ -247,16 +248,16 @@ export default function InviteModal({ open, onClose, ev, user }) {
               <div style={{ display:"flex", gap:10 }}>
                 <div style={{ flex:1, background:"rgba(255,255,255,0.03)", borderRadius:10, padding:"12px", textAlign:"center", border:"1px solid rgba(255,255,255,0.06)" }}>
                   <div style={{ fontSize:22, fontWeight:800, color:"#F0C97A" }}>{toSend.length}</div>
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>À envoyer</div>
+                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>{tr("À envoyer")}</div>
                 </div>
                 <div style={{ flex:1, background:"rgba(39,174,96,0.08)", borderRadius:10, padding:"12px", textAlign:"center", border:"1px solid rgba(39,174,96,0.2)" }}>
                   <div style={{ fontSize:22, fontWeight:800, color:"#27AE60" }}>{sent.length}</div>
-                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>Ouverts</div>
+                  <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>{tr("Ouverts")}</div>
                 </div>
                 {duplicates.length > 0 && (
                   <div style={{ flex:1, background:"rgba(232,132,90,0.08)", borderRadius:10, padding:"12px", textAlign:"center", border:"1px solid rgba(232,132,90,0.2)" }}>
                     <div style={{ fontSize:22, fontWeight:800, color:"#E8845A" }}>{duplicates.length}</div>
-                    <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>Doublons ignorés</div>
+                    <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:3 }}>{tr("Doublons ignorés")}</div>
                   </div>
                 )}
               </div>
@@ -264,7 +265,7 @@ export default function InviteModal({ open, onClose, ev, user }) {
               {/* Bouton tout ouvrir */}
               {toSend.length > 1 && (
                 <button onClick={openAllMailto} style={{ padding:"12px", background:"linear-gradient(135deg,#C9973A,#F0C97A)", border:"none", borderRadius:10, color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:13, fontFamily:"inherit" }}>
-                  📨 Ouvrir les {toSend.length} mails dans mon application mail
+                  {tr("📨 Ouvrir les")}{" "}{toSend.length}{" "}{tr("mails dans mon application mail")}
                 </button>
               )}
 
@@ -284,7 +285,7 @@ export default function InviteModal({ open, onClose, ev, user }) {
                         <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:1 }}>
                           {c.email && <span style={{marginRight:8}}>✉ {c.email}</span>}
                           {c.phone && <span>📱 {c.phone}</span>}
-                          {c.duplicate && <span style={{color:"#E8845A"}}> · doublon ignoré</span>}
+                          {c.duplicate && <span style={{color:"#E8845A"}}>{tr("· doublon ignoré")}</span>}
                         </div>
                       </div>
                       {/* Actions */}
@@ -292,12 +293,12 @@ export default function InviteModal({ open, onClose, ev, user }) {
                         <div style={{ display:"flex", gap:6, flexShrink:0 }}>
                           {/* Copier lien RSVP */}
                           <button onClick={function(){ copyLink(c, i); }} style={{ padding:"5px 10px", background:copied===i?"rgba(39,174,96,0.15)":"rgba(255,255,255,0.05)", border:"1px solid "+(copied===i?"rgba(39,174,96,0.3)":"rgba(255,255,255,0.1)"), borderRadius:6, color:copied===i?"#27AE60":"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-                            {copied===i ? "✅ Copié" : "🔗 Lien"}
+                            {copied===i ? tr("✅ Copié") : tr("🔗 Lien")}
                           </button>
                           {/* Ouvrir mail */}
                           {c.email && (
                             <button onClick={function(){ openMailto(c); }} style={{ padding:"5px 12px", background:isSent?"rgba(39,174,96,0.12)":"rgba(201,151,58,0.12)", border:"1px solid "+(isSent?"rgba(39,174,96,0.3)":"rgba(201,151,58,0.3)"), borderRadius:6, color:isSent?"#27AE60":"#F0C97A", cursor:"pointer", fontSize:11, fontFamily:"inherit", fontWeight:700 }}>
-                              {isSent ? "✅ Ouvert" : "📨 Envoyer"}
+                              {isSent ? tr("✅ Ouvert") : tr("📨 Envoyer")}
                             </button>
                           )}
                         </div>
@@ -310,9 +311,9 @@ export default function InviteModal({ open, onClose, ev, user }) {
               {parsed.length === 0 && (
                 <div style={{ textAlign:"center", padding:"30px 20px", color:"rgba(255,255,255,0.25)" }}>
                   <div style={{fontSize:32,marginBottom:8}}>📋</div>
-                  <div style={{fontSize:13}}>Aucun contact — revenez à l'onglet Contacts</div>
+                  <div style={{fontSize:13}}>{tr("Aucun contact — revenez à l'onglet Contacts")}</div>
                   <button onClick={function(){ setTab("import"); }} style={{ marginTop:12, padding:"8px 16px", background:"rgba(201,151,58,0.1)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-                    ← Ajouter des contacts
+                    {tr("← Ajouter des contacts")}
                   </button>
                 </div>
               )}

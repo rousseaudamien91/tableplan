@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../../i18n";
 import { FloorPlan, RoomShapeEditor, PLAN_SIZES, planSize } from "../../FloorPlan";
 import Btn from "../../ui/Btn";
 import AddTableModal    from "../Modals/AddTableModal";
@@ -13,9 +14,9 @@ import { uid }          from "../../../utils";
 // Sous-onglets du Plan
 // ─────────────────────────────────────────────
 var PLAN_TABS = [
-  { id:"floor",  icon:"🗺️", label:"Plan de salle" },
-  { id:"list",   icon:"📋", label:"Liste des tables" },
-  { id:"room",   icon:"📐", label:"Forme de la salle" },
+  { id:"floor",  icon:"🗺️", label:tr("Plan de salle") },
+  { id:"list",   icon:"📋", label:tr("Liste des tables") },
+  { id:"room",   icon:"📐", label:tr("Forme de la salle") },
 ];
 
 export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, onTableClick, t }) {
@@ -100,7 +101,11 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   var plan = planSize(ev);
   function updatePlanSize(id) {
     var sz = PLAN_SIZES.find(function(p){ return p.id === id; });
-    if (sz) onUpdate({ ...ev, planW: sz.W, planH: sz.H });
+    if (!sz) return;
+    // Le contour de la salle suit l'agrandissement (les tables restent en place)
+    var kx = sz.W / plan.W, ky = sz.H / plan.H;
+    var shape = (ev.roomShape || []).map(function(p){ return { x: Math.round(p.x * kx), y: Math.round(p.y * ky) }; });
+    onUpdate({ ...ev, planW: sz.W, planH: sz.H, roomShape: shape });
   }
 
   return (
@@ -121,7 +126,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
           </div>
           {unseated > 0 && (
             <div style={{ background:"rgba(192,57,43,0.12)", borderRadius:8, padding:"6px 14px", fontSize:12, border:"1px solid rgba(192,57,43,0.25)", color:"#e07070", display:"flex", alignItems:"center", gap:6 }}>
-              ⚠ <b>{unseated}</b> {t&&t.unseated||"non placés"}
+              ⚠ <b>{unseated}</b> {t&&t.unseated||tr("non placés")}
             </div>
           )}
         </div>
@@ -130,7 +135,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {guests.length > 0 && (
           <div style={{ flex:1, minWidth:100, maxWidth:200 }}>
             <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.35)", marginBottom:3 }}>
-              <span>{t&&t.placement||"Placement"}</span>
+              <span>{t&&t.placement||tr("Placement")}</span>
               <span style={{color:barColor, fontWeight:700}}>{pct}%</span>
             </div>
             <div style={{ height:4, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
@@ -144,28 +149,28 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {/* Boutons actions */}
         <div style={{ display:"flex", gap:6 }}>
           <button onClick={function(){ setShowConstraint(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            🔗 {t&&t.constraints||"Contraintes"}
+            🔗 {t&&t.constraints||tr("Contraintes")}
           </button>
           <button onClick={function(){ setShowQR(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             📱 QR
           </button>
           <button onClick={function(){ setHighlightAvailable(function(v){ return !v; }); }} style={{ padding:"6px 12px", background: highlightAvailable?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color: highlightAvailable?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            ✨ {t&&t.seeAvailable||"Places libres"}
+            ✨ {t&&t.seeAvailable||tr("Places libres")}
           </button>
-          <select value={(PLAN_SIZES.find(function(p){ return p.W === plan.W && p.H === plan.H; })||{}).id || ""} onChange={function(e){ updatePlanSize(e.target.value); }} title="Taille de la salle : agrandir pour placer plus de tables" style={{ padding:"6px 8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.7)", fontSize:12, fontFamily:"inherit", colorScheme:"dark" }}>
+          <select value={(PLAN_SIZES.find(function(p){ return p.W === plan.W && p.H === plan.H; })||{}).id || ""} onChange={function(e){ updatePlanSize(e.target.value); }} title={tr("Taille de la salle : agrandir pour placer plus de tables")} style={{ padding:"6px 8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.7)", fontSize:12, fontFamily:"inherit", colorScheme:"dark" }}>
             {PLAN_SIZES.map(function(p){ return <option key={p.id} value={p.id}>📐 {p.label}</option>; })}
           </select>
           <div style={{ display:"flex", alignItems:"center", gap:3, border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, overflow:"hidden" }}>
-            <button onClick={function(){ setZoom(function(z){ return Math.max(0.3,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom -">−</button>
+            <button onClick={function(){ setZoom(function(z){ return Math.max(0.3,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title={tr("Zoom -")}>−</button>
             <span style={{ fontSize:10, color:"rgba(255,255,255,0.4)", minWidth:32, textAlign:"center" }}>{Math.round(zoom*100)}%</span>
             <button onClick={function(){ setZoom(function(z){ return Math.min(3,+(z+0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom +">+</button>
-            <button onClick={function(){ setZoom(1); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:10 }} title="Réinitialiser">⊙</button>
+            <button onClick={function(){ setZoom(1); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:10 }} title={tr("Réinitialiser")}>⊙</button>
           </div>
           <button onClick={function(){ setShowNames(function(v){ return !v; }); }} style={{ padding:"6px 12px", background:showNames?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:showNames?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            👤 Noms
+            {tr("👤 Noms")}
           </button>
           <button onClick={function(){ setShowQuick(true); }} style={{ padding:"6px 16px", background:"linear-gradient(135deg,#C9973A,#F0C97A)", border:"none", borderRadius:8, color:"#0d0d14", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:800, display:"flex", alignItems:"center", gap:5 }}>
-            ⚡ + {t&&t.addTable||"Table"}
+            ⚡ + {t&&t.addTable||tr("Table")}
           </button>
         </div>
       </div>
@@ -205,8 +210,8 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
               {tables.length === 0 && (
                 <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", zIndex:10, pointerEvents:"none" }}>
                   <div style={{ fontSize:48, marginBottom:12, opacity:.4 }}>🪑</div>
-                  <div style={{ fontSize:15, color:"rgba(255,255,255,0.3)", marginBottom:6 }}>Plan vide</div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.2)", marginBottom:16 }}>Cliquez sur ⚡ + Table pour commencer</div>
+                  <div style={{ fontSize:15, color:"rgba(255,255,255,0.3)", marginBottom:6 }}>{tr("Plan vide")}</div>
+                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.2)", marginBottom:16 }}>{tr("Cliquez sur ⚡ + Table pour commencer")}</div>
                 </div>
               )}
               <FloorPlan
@@ -226,10 +231,10 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
             {/* Panneau invités non placés */}
             <div style={{ width:200, flexShrink:0, display:"flex", flexDirection:"column", gap:8 }}>
               <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", paddingBottom:6, borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-                👤 Non placés ({unseated})
+                {tr("👤 Non placés (")}{unseated})
               </div>
               {unseated === 0 ? (
-                <div style={{ fontSize:11, color:C.green, textAlign:"center", padding:"20px 8px" }}>✅ Tous placés !</div>
+                <div style={{ fontSize:11, color:C.green, textAlign:"center", padding:"20px 8px" }}>{tr("✅ Tous placés !")}</div>
               ) : (
                 <div style={{ display:"flex", flexDirection:"column", gap:4, overflowY:"auto", maxHeight:460 }}>
                   {guests.filter(function(g){ return !g.tableId; }).map(function(g) {
@@ -256,7 +261,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 </div>
               )}
               <div style={{ fontSize:10, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:4, lineHeight:1.4 }}>
-                Glissez un invité sur une table
+                {tr("Glissez un invité sur une table")}
               </div>
             </div>
           </div>
@@ -284,10 +289,10 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
                         <div>
                           <div style={{ fontWeight:800, fontSize:15, color:"#ffffff" }}>
-                            Table {tbl.number}{tbl.label ? " — "+tbl.label : ""}
+                            {tr("Table")}{" "}{tbl.number}{tbl.label ? " — "+tbl.label : ""}
                           </div>
                           <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:2 }}>
-                            {tbl.shape === "round" ? "⬤ Ronde" : "▬ Rectangle"} · {tbl.capacity} places
+                            {tbl.shape === "round" ? tr("⬤ Ronde") : tr("▬ Rectangle")} · {tbl.capacity} places
                           </div>
                         </div>
                         <button onClick={function(){ removeTable(tbl.id); }} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontSize:16, padding:0 }}>×</button>
@@ -296,7 +301,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                       {/* Progression */}
                       <div style={{ marginBottom:8 }}>
                         <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.35)", marginBottom:4 }}>
-                          <span>{tblGuests.length}/{tbl.capacity} placés</span>
+                          <span>{tblGuests.length}/{tbl.capacity}{" "}{tr("placés")}</span>
                           <span style={{ color: tblPct===100?C.green:tblPct>50?C.gold:C.muted, fontWeight:700 }}>{tblPct}%</span>
                         </div>
                         <div style={{ height:4, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
@@ -329,7 +334,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
           <div style={{ padding:"20px 24px" }}>
             <div style={{ marginBottom:16 }}>
               <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", marginBottom:4 }}>
-                Dessinez ou choisissez un préset pour définir la forme de votre salle
+                {tr("Dessinez ou choisissez un préset pour définir la forme de votre salle")}
               </div>
             </div>
             <RoomShapeEditor shape={ev.roomShape || []} onChange={updateRoomShape} width={plan.W} height={plan.H} />

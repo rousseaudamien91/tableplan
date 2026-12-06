@@ -1,17 +1,18 @@
 /* eslint-disable */
 import { useState, useEffect } from "react";
 
+import { tr } from "../../i18n";
 // ─────────────────────────────────────────────────────────────
 // HINT SYSTEM — Tooltips guidés premier usage
 // ─────────────────────────────────────────────────────────────
 
 var HINTS = [
-  { id:"tables",    tab:"plan",     text:"Commencez par créer vos tables avec ⚡ + Table",       arrow:"top-right" },
-  { id:"guests",    tab:"guests",   text:"Ajoutez vos invités et définissez leur rôle",            arrow:"top" },
-  { id:"dragdrop",  tab:"plan",     text:"Glissez les invités du panneau droit vers une table",    arrow:"right" },
-  { id:"rsvp",      tab:"guests",   text:"Suivez les réponses RSVP dans l'onglet 💌 RSVP",        arrow:"top" },
-  { id:"budget",    tab:"budget",   text:"Suivez vos dépenses dans l'onglet Budget",               arrow:"top" },
-  { id:"export",    tab:"settings", text:"Exportez votre plan en PDF dans les Paramètres",         arrow:"top" },
+  { id:"tables",    tab:"plan",     text:tr("Commencez par créer vos tables avec ⚡ + Table"),       arrow:"top-right" },
+  { id:"guests",    tab:"guests",   text:tr("Ajoutez vos invités et définissez leur rôle"),            arrow:"top" },
+  { id:"dragdrop",  tab:"plan",     text:tr("Glissez les invités du panneau droit vers une table"),    arrow:"right" },
+  { id:"rsvp",      tab:"guests",   text:tr("Suivez les réponses RSVP dans l'onglet 💌 RSVP"),        arrow:"top" },
+  { id:"budget",    tab:"budget",   text:tr("Suivez vos dépenses dans l'onglet Budget"),               arrow:"top" },
+  { id:"export",    tab:"settings", text:tr("Exportez votre plan en PDF dans les Paramètres"),         arrow:"top" },
 ];
 
 export default function HintSystem({ ev, activeTab, user }) {
@@ -91,7 +92,7 @@ export default function HintSystem({ ev, activeTab, user }) {
           OK
         </button>
         <button onClick={dismissAll} style={{ padding:"5px 8px", borderRadius:8, border:"none", background:"none", color:"rgba(255,255,255,0.25)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-          Ne plus voir
+          {tr("Ne plus voir")}
         </button>
       </div>
     </div>

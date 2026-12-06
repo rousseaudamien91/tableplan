@@ -1,4 +1,5 @@
 import React from "react";
+import { tr } from "../../../i18n";
 import Modal from "../../ui/Modal";
 import Field from "../../ui/Field";
 import Input from "../../ui/Input";
@@ -12,18 +13,18 @@ export default function AddTaskModal({ open, onClose, newTask, setNewTask, updat
     reset(); onClose();
   };
   return (
-    <Modal open={open} onClose={() => { reset(); onClose(); }} title="Nouvelle tâche">
+    <Modal open={open} onClose={() => { reset(); onClose(); }} title={tr("Nouvelle tâche")}>
       <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-        <Field label="TÂCHE *">
-          <Input value={newTask.label} onChange={e => setNewTask({ ...newTask, label: e.target.value })} placeholder="ex: Appeler le traiteur…" />
+        <Field label={tr("TÂCHE *")}>
+          <Input value={newTask.label} onChange={e => setNewTask({ ...newTask, label: e.target.value })} placeholder={tr("ex: Appeler le traiteur…")} />
         </Field>
-        <Field label="DATE (optionnel)">
+        <Field label={tr("DATE (optionnel)")}>
           <Input type="date" value={newTask.date} onChange={e => setNewTask({ ...newTask, date: e.target.value })} />
         </Field>
-        <Field label="NOTES">
-          <Input value={newTask.notes} onChange={e => setNewTask({ ...newTask, notes: e.target.value })} placeholder="Détails…" />
+        <Field label={tr("NOTES")}>
+          <Input value={newTask.notes} onChange={e => setNewTask({ ...newTask, notes: e.target.value })} placeholder={tr("Détails…")} />
         </Field>
-        <Btn disabled={!newTask.label.trim()} onClick={handleAdd} style={{ marginTop: 4 }}>Ajouter la tâche</Btn>
+        <Btn disabled={!newTask.label.trim()} onClick={handleAdd} style={{ marginTop: 4 }}>{tr("Ajouter la tâche")}</Btn>
       </div>
     </Modal>
   );

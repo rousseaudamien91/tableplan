@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../i18n";
 import { useI18n, LANG_FLAGS, LANG_NAMES } from "../i18n";
 import ReviewsSection from "./reviews/ReviewsSection";
 
@@ -18,10 +19,10 @@ function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
   const TRUST = [ t.loginTrust1, t.loginTrust2, t.loginTrust3, t.loginTrust4 ];
 
   const FAQ = [
-    { q: t.faqQ1 || "Mes données sont-elles sécurisées ?",         r: t.faqA1 || t.savedAuto },
-    { q: t.faqQ2 || "Comment fonctionnent les codes promo ?",       r: t.faqA2 || t.voucherApplied },
-    { q: t.faqQ3 || "Puis-je utiliser l'app sans m'inscrire ?",     r: t.faqA3 || t.loginDemoWarning },
-    { q: t.faqQ4 || "Comment exporter mon plan de table ?",         r: t.faqA4 || t.loginF3d },
+    { q: t.faqQ1 || tr("Mes données sont-elles sécurisées ?"),         r: t.faqA1 || t.savedAuto },
+    { q: t.faqQ2 || tr("Comment fonctionnent les codes promo ?"),       r: t.faqA2 || t.voucherApplied },
+    { q: t.faqQ3 || tr("Puis-je utiliser l'app sans m'inscrire ?"),     r: t.faqA3 || t.loginDemoWarning },
+    { q: t.faqQ4 || tr("Comment exporter mon plan de table ?"),         r: t.faqA4 || t.loginF3d },
   ];
 
   return (
@@ -35,9 +36,10 @@ function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
           {Object.entries(LANG_FLAGS).map(([lk, flag]) => (
             <button key={lk} onClick={()=>setLang(lk)} title={LANG_NAMES[lk]} style={{
               background: lang===lk ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "transparent",
-              border:"none", borderRadius:8, padding:"4px 10px", cursor:"pointer", fontSize:18,
-              opacity: lang===lk ? 1 : 0.55, transform: lang===lk ? "scale(1.15)" : "scale(1)", transition:"all .2s"
-            }}>{flag}</button>
+              border:"none", borderRadius:8, padding:"5px 9px", cursor:"pointer", fontSize:12, fontWeight:800, letterSpacing:".05em",
+              color: lang===lk ? "#0d0d14" : "rgba(255,255,255,0.75)", fontFamily:"inherit",
+              opacity: lang===lk ? 1 : 0.8, transform: lang===lk ? "scale(1.15)" : "scale(1)", transition:"all .2s"
+            }} aria-pressed={lang===lk}>{lk.toUpperCase()}</button>
           ))}
         </div>
         <button onClick={onLogin} style={{ padding:"9px 22px", borderRadius:99, border:"none", background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", fontWeight:800, fontSize:13 }}>
@@ -121,7 +123,7 @@ function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
       <section style={{ padding:"80px 24px" }}>
         <div style={{ maxWidth:680, margin:"0 auto" }}>
           <h2 style={{ textAlign:"center", fontSize:28, fontWeight:800, marginBottom:40, fontFamily:"Georgia, serif" }}>
-            FAQ
+            {tr("FAQ")}
           </h2>
           {FAQ.map((faq,i)=>(
             <details key={i} style={{ borderBottom:"1px solid rgba(255,255,255,0.08)", padding:"16px 0" }}>

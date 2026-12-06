@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../i18n";
 import { C } from "../theme";
 // Les codes promo ne sont plus vérifiés ici (ils étaient lisibles dans le site) :
 // ils passent par « Code promo » dans le tableau de bord, validé par les règles Firestore.
@@ -14,31 +15,31 @@ const VOUCHERS = {};
 const TIERS = [
   {
     id: "free",
-    label: "Gratuit",
+    label: tr("Gratuit"),
     price: 0,
     color: "#27AE60",
     icon: "🌱",
     range: "Jusqu'à 10 invités",
-    features: ["Plan de salle interactif", "RSVP & invitations", "Export PDF", "Chevalets imprimables"],
+    features: ["Plan de salle interactif", tr("RSVP & invitations"), tr("Export PDF"), tr("Chevalets imprimables")],
   },
   {
     id: "medium",
-    label: "Essentiel",
+    label: tr("Essentiel"),
     price: 20,
     color: "#C9973A",
     icon: "⭐",
     range: "De 11 à 50 invités",
     popular: true,
-    features: ["Tout le plan Gratuit", "Jusqu'à 50 invités", "Assistant IA", "QR codes invités", "Support email"],
+    features: ["Tout le plan Gratuit", tr("Jusqu'à 50 invités"), tr("Assistant IA"), tr("QR codes invités"), tr("Support email")],
   },
   {
     id: "full",
-    label: "Complet",
+    label: tr("Complet"),
     price: 39,
     color: "#e05252",
     icon: "🏆",
     range: "Au-delà de 50 invités",
-    features: ["Tout le plan Essentiel", "Invités illimités", "Multi-tables illimitées", "Export CSV avancé", "Support prioritaire"],
+    features: ["Tout le plan Essentiel", tr("Invités illimités"), tr("Multi-tables illimitées"), tr("Export CSV avancé"), tr("Support prioritaire")],
   },
 ];
 
@@ -72,7 +73,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
     if (!code) return;
     const v = VOUCHERS[code];
     if (!v) {
-      setVoucherError("Code invalide");
+      setVoucherError(tr("Code invalide"));
       setAppliedVoucher(null);
       return;
     }
@@ -106,7 +107,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
       const link = `https://www.paypal.com/paypalme/${paypalName}/${finalPrice}EUR`;
       window.open(link, "_blank");
     } else {
-      alert("Le paiement n'est pas encore configuré. Contactez l'administrateur.");
+      alert(tr("Le paiement n'est pas encore configuré. Contactez l'administrateur."));
     }
     if (onPlanSelected) onPlanSelected(tier.id, appliedVoucher?.code || null, finalPrice);
   };
@@ -134,10 +135,10 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
         {/* Header */}
         <div style={{ textAlign:"center", marginBottom:40 }}>
           <div style={{ fontSize:11, color:C.gold, letterSpacing:3, textTransform:"uppercase", marginBottom:10, fontWeight:700 }}>
-            TARIFICATION PAR ÉVÉNEMENT
+            {tr("TARIFICATION PAR ÉVÉNEMENT")}
           </div>
           <h1 style={{ fontSize:32, fontWeight:800, margin:"0 0 10px", color:"#ffffff", fontFamily:"Georgia,serif" }}>
-            {eventName ? `Activer "${eventName}"` : "Choisissez votre formule"}
+            {eventName ? `Activer "${eventName}"` : tr("Choisissez votre formule")}
           </h1>
           {guestCount !== undefined && (
             <p style={{ color:"rgba(255,255,255,0.5)", fontSize:14, margin:0 }}>
@@ -180,7 +181,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                     background:`linear-gradient(135deg,${tier.color},#F0C97A)`,
                     color:"#0d0d14", fontSize:10, fontWeight:800,
                     padding:"3px 14px", borderRadius:99, letterSpacing:1, whiteSpace:"nowrap",
-                  }}>✓ RECOMMANDÉ</div>
+                  }}>{tr("✓ RECOMMANDÉ")}</div>
                 )}
 
                 <div style={{ fontSize:32, marginBottom:10 }}>{tier.icon}</div>
@@ -195,14 +196,14 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                     </div>
                   )}
                   <span style={{ fontSize:38, fontWeight:800, color: discounted ? C.green : "#ffffff" }}>
-                    {finalPrice === 0 ? "Gratuit" : finalPrice + "€"}
+                    {finalPrice === 0 ? tr("Gratuit") : finalPrice + "€"}
                   </span>
                   {finalPrice > 0 && (
-                    <span style={{ fontSize:12, color:"rgba(255,255,255,0.4)" }}> / événement</span>
+                    <span style={{ fontSize:12, color:"rgba(255,255,255,0.4)" }}>{tr("/ événement")}</span>
                   )}
                   {discounted && (
                     <div style={{ fontSize:11, color:C.green, marginTop:2, fontWeight:700 }}>
-                      -{appliedVoucher.discount}% avec {appliedVoucher.code}
+                      -{appliedVoucher.discount}{tr("% avec")}{" "}{appliedVoucher.code}
                     </div>
                   )}
                 </div>
@@ -232,7 +233,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                   onMouseEnter={e => { e.currentTarget.style.opacity="0.85"; }}
                   onMouseLeave={e => { e.currentTarget.style.opacity="1"; }}
                 >
-                  {tier.price === 0 || (appliedVoucher && Math.round(tier.price*(1-appliedVoucher.discount/100))===0) ? (tier.price===0?"Commencer gratuitement":"✅ Accès gratuit avec "+appliedVoucher.code) : paypalEmail ? "🅿️ Payer via PayPal" : "Choisir cette formule"}
+                  {tier.price === 0 || (appliedVoucher && Math.round(tier.price*(1-appliedVoucher.discount/100))===0) ? (tier.price===0?tr("Commencer gratuitement"):tr("✅ Accès gratuit avec ")+appliedVoucher.code) : paypalEmail ? tr("🅿️ Payer via PayPal") : tr("Choisir cette formule")}
                 </button>
               </div>
             );
@@ -241,13 +242,13 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
 
         {/* Code promo : saisi dans le tableau de bord (bouton « Code promo »), vérifié côté serveur */}
         <div style={{ background:"#18182a", border:"1px solid rgba(201,151,58,0.2)", borderRadius:14, padding:"14px 20px", marginBottom:16, fontSize:13, color:"rgba(255,255,255,0.6)" }}>
-          🎟️ Vous avez un code promo ? Fermez cette fenêtre et utilisez le bouton « Code promo » en haut du tableau de bord.
+          {tr("🎟️ Vous avez un code promo ? Fermez cette fenêtre et utilisez le bouton « Code promo » en haut du tableau de bord.")}
         </div>
 
         {/* Footer */}
         <div style={{ textAlign:"center", fontSize:12, color:"rgba(255,255,255,0.25)" }}>
           {paypalEmail
-            ? "🔒 Paiement sécurisé via PayPal · Vous serez redirigé sur PayPal.me"
+            ? tr("🔒 Paiement sécurisé via PayPal · Vous serez redirigé sur PayPal.me")
             : "⚙️ Paiement en cours de configuration par l'administrateur"}
         </div>
 

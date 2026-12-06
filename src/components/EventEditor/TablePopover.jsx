@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect, useRef } from "react";
+import { tr } from "../../i18n";
 import { C, DIET_OPTIONS } from "../../constants";
 
 // ─────────────────────────────────────────────────────────────
@@ -66,10 +67,10 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center" }}>
           <div>
             <div style={{ fontWeight:800, fontSize:14, color:"#fff" }}>
-              Table {table.number}{table.label ? " — " + table.label : ""}
+              {tr("Table")}{" "}{table.number}{table.label ? " — " + table.label : ""}
             </div>
             <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:2 }}>
-              {table.shape === "round" ? "⬤ Ronde" : "▬ Rectangle"}
+              {table.shape === "round" ? tr("⬤ Ronde") : tr("▬ Rectangle")}
             </div>
           </div>
           <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:16 }}>✕</button>
@@ -77,7 +78,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
         {/* Barre de remplissage */}
         <div style={{ marginTop:10 }}>
           <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4 }}>
-            <span>{tblGuests.length}/{table.capacity} places</span>
+            <span>{tblGuests.length}/{table.capacity}{" "}{tr("places")}</span>
             <span style={{ color:barCol, fontWeight:700 }}>{pct}%</span>
           </div>
           <div style={{ height:4, background:"rgba(255,255,255,0.08)", borderRadius:99 }}>
@@ -89,7 +90,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
       {/* Invités assis */}
       {tblGuests.length > 0 && (
         <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>Assis à cette table</div>
+          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>{tr("Assis à cette table")}</div>
           <div style={{ display:"flex", flexDirection:"column", gap:4 }}>
             {tblGuests.map(function(g) {
               var diet = DIET_OPTIONS.find(function(d){ return d.id===g.diet; });
@@ -100,7 +101,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
                   </div>
                   <span style={{ flex:1, fontSize:12, color:"rgba(255,255,255,0.8)" }}>{g.name}</span>
                   {diet && diet.id !== "standard" && <span title={diet.label} style={{ fontSize:14 }}>{diet.icon}</span>}
-                  <button onClick={function(){ removeGuest(g.id); }} title="Retirer de la table" style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontSize:14, padding:0, flexShrink:0 }}>×</button>
+                  <button onClick={function(){ removeGuest(g.id); }} title={tr("Retirer de la table")} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontSize:14, padding:0, flexShrink:0 }}>×</button>
                 </div>
               );
             })}
@@ -111,7 +112,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
       {/* Assigner un invité non placé */}
       {!isFull && unseated.length > 0 && (
         <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>Assigner un invité</div>
+          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:8 }}>{tr("Assigner un invité")}</div>
           <div style={{ maxHeight:120, overflowY:"auto", display:"flex", flexDirection:"column", gap:3 }}>
             {unseated.map(function(g) {
               return (
@@ -126,14 +127,14 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
         </div>
       )}
       {isFull && (
-        <div style={{ padding:"8px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:11, color:C.green, textAlign:"center" }}>✅ Table complète</div>
+        <div style={{ padding:"8px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)", fontSize:11, color:C.green, textAlign:"center" }}>{tr("✅ Table complète")}</div>
       )}
 
       {/* Notes de table */}
       <div style={{ padding:"10px 16px", borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
         {!editingNote ? (
           <div onClick={function(){ setEditingNote(true); }} style={{ fontSize:11, color:table.notes?"rgba(255,255,255,0.55)":"rgba(255,255,255,0.2)", cursor:"pointer", fontStyle:table.notes?"normal":"italic", minHeight:20, lineHeight:1.5 }}>
-            {table.notes ? "📝 "+table.notes : "Cliquez pour ajouter une note..."}
+            {table.notes ? "📝 "+table.notes : tr("Cliquez pour ajouter une note...")}
           </div>
         ) : (
           <div>
@@ -142,7 +143,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
               onChange={function(e){ setNoteVal(e.target.value); }}
               autoFocus
               rows={2}
-              placeholder="Note sur cette table..."
+              placeholder={tr("Note sur cette table...")}
               style={{ width:"100%", boxSizing:"border-box", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:6, color:"#fff", fontSize:11, fontFamily:"inherit", padding:"6px 8px", resize:"none", outline:"none" }}
             />
             <div style={{ display:"flex", gap:6, marginTop:6 }}>
@@ -154,7 +155,7 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
                 ✓ OK
               </button>
               <button onClick={function(){ setEditingNote(false); setNoteVal(table.notes||""); }} style={{ padding:"4px 8px", borderRadius:6, border:"none", background:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-                Annuler
+                {tr("Annuler")}
               </button>
             </div>
           </div>
@@ -164,10 +165,10 @@ export default function TablePopover({ table, guests, ev, onClose, onUpdate, onE
       {/* Actions */}
       <div style={{ padding:"10px 16px", display:"flex", gap:6, flexWrap:"wrap" }}>
         <button onClick={clearTable} style={{ flex:1, padding:"7px 8px", borderRadius:8, border:"1px solid rgba(255,255,255,0.08)", background:"rgba(255,255,255,0.03)", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-          🔄 Vider
+          {tr("🔄 Vider")}
         </button>
         <button onClick={deleteTable} style={{ flex:1, padding:"7px 8px", borderRadius:8, border:"1px solid rgba(192,57,43,0.2)", background:"rgba(192,57,43,0.06)", color:C.red, cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-          🗑 Supprimer
+          {tr("🗑 Supprimer")}
         </button>
       </div>
     </div>

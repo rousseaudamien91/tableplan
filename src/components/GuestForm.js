@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../i18n";
 import { C } from "../theme";
 import { useI18n } from "../i18n";
 import { Btn, Badge, Field, Input, Select } from "./UI";
@@ -32,9 +33,9 @@ function GuestForm({ event, onBack }) {
     <div style={{ minHeight:"100vh", background:"#0d0d14", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif" }}>
       <div style={{ textAlign:"center", color:"#ffffff", padding:20 }}>
         <div style={{ fontSize:64 }}>🎉</div>
-        <h2 style={{ fontFamily:"Georgia,serif", color:"#C9973A", fontSize:28, fontWeight:400 }}>Merci !</h2>
-        <p style={{ color:"rgba(255,255,255,0.45)" }}>Vos préférences ont été enregistrées<br/>pour <strong style={{ color:"#ffffff" }}>{event.name}</strong></p>
-        <Btn onClick={onBack} style={{ marginTop:24 }}>Retour à l'accueil</Btn>
+        <h2 style={{ fontFamily:"Georgia,serif", color:"#C9973A", fontSize:28, fontWeight:400 }}>{tr("Merci !")}</h2>
+        <p style={{ color:"rgba(255,255,255,0.45)" }}>{tr("Vos préférences ont été enregistrées")}<br/>{tr("pour")}{" "}<strong style={{ color:"#ffffff" }}>{event.name}</strong></p>
+        <Btn onClick={onBack} style={{ marginTop:24 }}>{tr("Retour à l'accueil")}</Btn>
       </div>
     </div>
   );
@@ -47,7 +48,7 @@ function GuestForm({ event, onBack }) {
         <div style={{ textAlign:"center", marginBottom:28 }}>
           <div style={{ fontSize:40 }}>{theme.icon}</div>
           <h2 style={{ color:C.dark, margin:"8px 0 4px", fontSize:22, fontWeight:400 }}>{event.name}</h2>
-          <p style={{ color:"rgba(255,255,255,0.45)", fontSize:13, margin:0 }}>Merci de renseigner vos préférences</p>
+          <p style={{ color:"rgba(255,255,255,0.45)", fontSize:13, margin:0 }}>{tr("Merci de renseigner vos préférences")}</p>
         </div>
 
         {/* Progress */}
@@ -59,7 +60,7 @@ function GuestForm({ event, onBack }) {
 
         {step===0 && (
           <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
-            <Field label="VOTRE NOM *">
+            <Field label={tr("VOTRE NOM *")}>
               <input value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
                 style={{ ...inputStyle, background:"#fff", color:C.dark, border:`1px solid #ddd` }} placeholder="Prénom Nom"/>
             </Field>
@@ -69,17 +70,17 @@ function GuestForm({ event, onBack }) {
             </Field>
             <label style={{ display:"flex", gap:10, alignItems:"center", fontSize:14, color:C.mid, cursor:"pointer" }}>
               <input type="checkbox" checked={form.plus1} onChange={e=>setForm({...form,plus1:e.target.checked})} style={{ width:16,height:16 }}/>
-              Je viens avec un(e) accompagnant(e)
+              {tr("Je viens avec un(e) accompagnant(e)")}
             </label>
             <Btn disabled={!form.name} onClick={()=>setStep(1)} style={{ width:"100%", padding:14, fontSize:15, marginTop:4 }}>
-              Continuer →
+              {tr("Continuer →")}
             </Btn>
           </div>
         )}
 
         {step===1 && (
           <div style={{ display:"flex", flexDirection:"column", gap:14 }}>
-            <Field label="RÉGIME ALIMENTAIRE">
+            <Field label={tr("RÉGIME ALIMENTAIRE")}>
               <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:8 }}>
                 {DIET_OPTIONS.map(function(ditem){ return (
                   <button key={ditem.id} onClick={()=>setForm({...form,diet:ditem.id})} style={{
@@ -93,7 +94,7 @@ function GuestForm({ event, onBack }) {
                 );})}
               </div>
             </Field>
-            <Field label="ALLERGIES SPÉCIFIQUES">
+            <Field label={tr("ALLERGIES SPÉCIFIQUES")}>
               <div style={{ display:"flex", flexWrap:"wrap", gap:6 }}>
                 {DIET_OPTIONS.filter(function(ditem){ return ditem.id.startsWith("sans-")||ditem.id==="vegan"; }).map(function(ditem){ return (
                   <button key={ditem.id} onClick={()=>toggleAllergy(ditem.id)} style={{
@@ -104,14 +105,14 @@ function GuestForm({ event, onBack }) {
                 );})}
               </div>
             </Field>
-            <Field label="NOTES / PRÉCISIONS">
+            <Field label={tr("NOTES / PRÉCISIONS")}>
               <textarea value={form.notes} onChange={e=>setForm({...form,notes:e.target.value})} rows={3}
-                placeholder="Mobilité réduite, allergie sévère, poussette..."
+                placeholder={tr("Mobilité réduite, allergie sévère, poussette...")}
                 style={{ ...inputStyle, background:"#fff", color:C.dark, border:`1px solid #ddd`, resize:"vertical" }}/>
             </Field>
             <div style={{ display:"flex", gap:10 }}>
-              <Btn variant="muted" onClick={()=>setStep(0)} style={{ flex:1 }}>← Retour</Btn>
-              <Btn onClick={()=>setDone(true)} style={{ flex:2, padding:14 }}>Confirmer ✓</Btn>
+              <Btn variant="muted" onClick={()=>setStep(0)} style={{ flex:1 }}>{tr("← Retour")}</Btn>
+              <Btn onClick={()=>setDone(true)} style={{ flex:2, padding:14 }}>{tr("Confirmer ✓")}</Btn>
             </div>
           </div>
         )}

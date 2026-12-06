@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useEffect } from "react";
+import { tr } from "../i18n";
 import { C } from "../theme";
 
 // ═══════════════════════════════════════════════════════════════
@@ -136,7 +137,7 @@ function QRCodeWidget({ value, size = 180 }) {
     ref.current.innerHTML = "";
     new window.QRCode(ref.current, { text: value, width: size, height: size, colorDark: C.dark, colorLight: C.cream, correctLevel: window.QRCode.CorrectLevel.H });
   }, [libReady, value, size]);
-  if (!libReady) return <div style={{ width: size, height: size, background: C.mid, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", color: C.muted, fontSize: 12 }}>Chargement…</div>;
+  if (!libReady) return <div style={{ width: size, height: size, background: C.mid, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", color: C.muted, fontSize: 12 }}>{tr("Chargement…")}</div>;
   return <div ref={ref} style={{ lineHeight: 0, borderRadius: 8, overflow: "hidden" }} />;
 }
 

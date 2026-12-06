@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { getFirebase } from "../firebase";
+import { tr } from "../i18n";
 import { useState, useEffect } from "react";
 import { C } from "../constants";
 import { useI18n } from "../i18n";
@@ -64,17 +65,17 @@ function GuestJoinPage({ eventId }) {
 
   if (loading) return (
     <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ color:"#C9973A", fontSize:18 }}>🪑 Chargement…</div>
+      <div style={{ color:"#C9973A", fontSize:18 }}>{tr("🪑 Chargement…")}</div>
     </div>
   );
 
   if (!ev) return (
     <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif", padding:20, textAlign:"center" }}>
       <div style={{ fontSize:48, marginBottom:16 }}>🔍</div>
-      <h2 style={{ color:"#C9973A", fontWeight:400 }}>Événement introuvable</h2>
-      <p style={{ color:"#8A7355", marginBottom:8 }}>Le lien est peut-être expiré ou invalide.</p>
-      <p style={{ color:"#5a3a1a", fontSize:12 }}>Demandez à l'organisateur de partager le lien via le bouton "🔗 Partager" de l'application.</p>
-      <a href="/" style={{ marginTop:24, color:"#C9973A", fontSize:14 }}>← Retour à TableMaître</a>
+      <h2 style={{ color:"#C9973A", fontWeight:400 }}>{tr("Événement introuvable")}</h2>
+      <p style={{ color:"#8A7355", marginBottom:8 }}>{tr("Le lien est peut-être expiré ou invalide.")}</p>
+      <p style={{ color:"#5a3a1a", fontSize:12 }}>{tr("Demandez à l'organisateur de partager le lien via le bouton \"🔗 Partager\" de l'application.")}</p>
+      <a href="/" style={{ marginTop:24, color:"#C9973A", fontSize:14 }}>{tr("← Retour à TableMaître")}</a>
     </div>
   );
 
@@ -99,9 +100,9 @@ function GuestJoinPage({ eventId }) {
         {/* Stats */}
         <div style={{ display:"flex", gap:12, justifyContent:"center", marginBottom:28 }}>
           {[
-            { label:"Tables", val:ev.tables?.length||0, icon:"🪑" },
-            { label:"Invités", val:totalGuests, icon:"👥" },
-            { label:"Placés", val:seatedCount, icon:"✅" },
+            { label:tr("Tables"), val:ev.tables?.length||0, icon:"🪑" },
+            { label:tr("Invités"), val:totalGuests, icon:"👥" },
+            { label:tr("Placés"), val:seatedCount, icon:"✅" },
           ].map(s => (
             <div key={s.label} style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:12, padding:"12px 20px", textAlign:"center", flex:1 }}>
               <div style={{ fontSize:20 }}>{s.icon}</div>
@@ -113,9 +114,9 @@ function GuestJoinPage({ eventId }) {
 
         {/* Rechercher sa place */}
         <div style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:16, padding:24, marginBottom:20 }}>
-          <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>🔍 Trouver ma place</h3>
+          <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🔍 Trouver ma place")}</h3>
           <input
-            placeholder="Votre prénom ou nom…"
+            placeholder={tr("Votre prénom ou nom…")}
             onChange={e => {
               const q = e.target.value.toLowerCase();
               if (!q) { setFound(null); return; }
@@ -127,14 +128,14 @@ function GuestJoinPage({ eventId }) {
 
           {found === false && (
             <div style={{ marginTop:12, color:"#E8845A", fontSize:13 }}>
-              ❌ Prénom non trouvé dans la liste des invités
+              {tr("❌ Prénom non trouvé dans la liste des invités")}
             </div>
           )}
 
           {found && (
             <div style={{ marginTop:16, background:"#0a2a0a", border:"1px solid #2a5a2a", borderRadius:12, padding:16 }}>
               <p style={{ color:"#81C784", fontWeight:700, fontSize:16, margin:"0 0 8px" }}>
-                ✅ Bonjour {found.name}{found.role && found.role === "temoin" ? " 🎖 (Témoin)" : found.role === "marie1" || found.role === "marie2" ? " 💍 (Marié(e))" : ""} !
+                {tr("✅ Bonjour")}{" "}{found.name}{found.role && found.role === "temoin" ? tr(" 🎖 (Témoin)") : found.role === "marie1" || found.role === "marie2" ? tr(" 💍 (Marié(e))") : ""} !
               </p>
               {myTable ? (
                 <div>
@@ -146,12 +147,12 @@ function GuestJoinPage({ eventId }) {
                   </p>
                 </div>
               ) : (
-                <p style={{ color:"#E8845A", fontSize:14, marginBottom:12 }}>Votre placement n'est pas encore défini</p>
+                <p style={{ color:"#E8845A", fontSize:14, marginBottom:12 }}>{tr("Votre placement n'est pas encore défini")}</p>
               )}
 
               {/* Formulaire régime alimentaire */}
               <div style={{ borderTop:"1px solid #2a5a2a", paddingTop:12, marginTop:4 }}>
-                <p style={{ color:"#A5D6A7", fontSize:13, marginBottom:8 }}>🍽 Votre régime alimentaire</p>
+                <p style={{ color:"#A5D6A7", fontSize:13, marginBottom:8 }}>{tr("🍽 Votre régime alimentaire")}</p>
                 <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginBottom:12 }}>
                   {["standard","vegetarien","vegan","sans-gluten","halal","casher","sans-lactose"].map(function(dietId){
                     var icons = {"standard":"🍽","vegetarien":"🥗","vegan":"🌱","sans-gluten":"🌾","halal":"☪️","casher":"✡️","sans-lactose":"🥛"};
@@ -178,7 +179,7 @@ function GuestJoinPage({ eventId }) {
                   })}
                 </div>
                 <textarea
-                  placeholder="Notes spéciales (allergie sévère, handicap, siège bébé...)"
+                  placeholder={tr("Notes spéciales (allergie sévère, handicap, siège bébé...)")}
                   defaultValue={found.notes||""}
                   rows={2}
                   style={{ width:"100%", padding:"8px 12px", background:"#1a2a1a", border:"1px solid #2a5a2a", borderRadius:8, color:"#A5D6A7", fontSize:12, fontFamily:"Georgia,serif", resize:"vertical", boxSizing:"border-box" }}
@@ -201,7 +202,7 @@ function GuestJoinPage({ eventId }) {
                   }}
                 />
                 <p style={{ color:"#4a7a4a", fontSize:11, marginTop:6 }}>
-                  {found.diet && found.diet !== "standard" ? "✅ Régime enregistré — " : ""}
+                  {found.diet && found.diet !== "standard" ? tr("✅ Régime enregistré — ") : ""}
                   Vos préférences seront transmises à l'organisateur
                 </p>
               </div>
@@ -212,7 +213,7 @@ function GuestJoinPage({ eventId }) {
         {/* Plan par tables */}
         {(ev.tables||[]).length > 0 && (
           <div style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:16, padding:24 }}>
-            <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>🪑 Plan de table</h3>
+            <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🪑 Plan de table")}</h3>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {(ev.tables||[]).map(tbl => {
                 const tGuests = (ev.guests||[]).filter(g => g.tableId === tbl.id);
@@ -226,7 +227,7 @@ function GuestJoinPage({ eventId }) {
                     </div>
                     <div style={{ padding:"8px 16px", display:"flex", flexWrap:"wrap", gap:6 }}>
                       {tGuests.length === 0 ? (
-                        <span style={{ color:"#5a3a1a", fontSize:12, fontStyle:"italic" }}>— Vide —</span>
+                        <span style={{ color:"#5a3a1a", fontSize:12, fontStyle:"italic" }}>{tr("— Vide —")}</span>
                       ) : tGuests.map(g => (
                         <span key={g.id} style={{
                           background: found && found.id === g.id ? "#C9973A22" : "#3a2a1a",
@@ -245,7 +246,7 @@ function GuestJoinPage({ eventId }) {
         )}
 
         <p style={{ textAlign:"center", color:"#5a3a1a", fontSize:11, marginTop:24 }}>
-          Propulsé par TableMaître 🪑
+          {tr("Propulsé par TableMaître 🪑")}
         </p>
       </div>
     </div>

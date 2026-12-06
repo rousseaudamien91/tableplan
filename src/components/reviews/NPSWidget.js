@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../i18n";
 import { db } from "../../firebase";
 import { collection, addDoc } from "firebase/firestore";
 
@@ -9,7 +10,7 @@ export default function NPSWidget({ user, onClose, t }) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading]   = useState(false);
 
-  var labels = t && t.npsLabels ? t.npsLabels : ["Pas du tout", "", "", "", "", "", "Neutre", "", "", "", "Certainement"];
+  var labels = t && t.npsLabels ? t.npsLabels : ["Pas du tout", "", "", "", "", "", tr("Neutre"), "", "", "", tr("Certainement")];
 
   async function submit() {
     if (score === null) return;
@@ -17,7 +18,7 @@ export default function NPSWidget({ user, onClose, t }) {
     try {
       await addDoc(collection(db, "reviews"), {
         userId:    user && user.id || "anonymous",
-        userName:  user && user.name || "Utilisateur",
+        userName:  user && user.name || tr("Utilisateur"),
         score,
         comment:   comment.trim(),
         createdAt: new Date().toISOString(),
@@ -37,10 +38,10 @@ export default function NPSWidget({ user, onClose, t }) {
     <div style={{ position:"fixed", bottom:24, right:24, zIndex:1000, background:"#18182a", border:"1px solid rgba(39,174,96,0.4)", borderRadius:16, padding:"20px 24px", maxWidth:320, boxShadow:"0 8px 40px rgba(0,0,0,0.5)", fontFamily:"Inter,sans-serif" }}>
       <div style={{ fontSize:28, marginBottom:8 }}>🙏</div>
       <div style={{ fontWeight:700, color:"#27AE60", fontSize:15 }}>
-        {t && t.npsThanks || "Merci pour votre avis !"}
+        {t && t.npsThanks || tr("Merci pour votre avis !")}
       </div>
       <div style={{ fontSize:13, color:"rgba(255,255,255,0.5)", marginTop:4 }}>
-        {t && t.npsHelps || "Votre retour nous aide à améliorer TableMaître."}
+        {t && t.npsHelps || tr("Votre retour nous aide à améliorer TableMaître.")}
       </div>
     </div>
   );
@@ -50,10 +51,10 @@ export default function NPSWidget({ user, onClose, t }) {
       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:16 }}>
         <div>
           <div style={{ fontWeight:700, fontSize:15, color:"#ffffff" }}>
-            {t && t.npsQuestion || "Recommanderiez-vous TableMaître ?"}
+            {t && t.npsQuestion || tr("Recommanderiez-vous TableMaître ?")}
           </div>
           <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", marginTop:2 }}>
-            {t && t.npsScale || "0 = Pas du tout · 10 = Certainement"}
+            {t && t.npsScale || tr("0 = Pas du tout · 10 = Certainement")}
           </div>
         </div>
         <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:18, padding:0, lineHeight:1 }}>✕</button>
@@ -80,7 +81,7 @@ export default function NPSWidget({ user, onClose, t }) {
       <textarea
         value={comment}
         onChange={function(e){setComment(e.target.value);}}
-        placeholder={t && t.npsCommentPlaceholder || "Qu'est-ce qu'on pourrait améliorer ? (optionnel)"}
+        placeholder={t && t.npsCommentPlaceholder || tr("Qu'est-ce qu'on pourrait améliorer ? (optionnel)")}
         rows={3}
         style={{ width:"100%", boxSizing:"border-box", padding:"10px 12px", background:"#13131e", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, color:"#ffffff", fontSize:12, fontFamily:"inherit", resize:"vertical", outline:"none", marginBottom:12 }}
       />
@@ -92,11 +93,11 @@ export default function NPSWidget({ user, onClose, t }) {
         color: score!==null ? "#0d0d14" : "rgba(255,255,255,0.3)",
         fontWeight:800, fontSize:13, fontFamily:"inherit",
       }}>
-        {loading ? "…" : (t && t.npsSend || "Envoyer mon avis →")}
+        {loading ? "…" : (t && t.npsSend || tr("Envoyer mon avis →"))}
       </button>
 
       <div style={{ fontSize:10, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:8 }}>
-        {t && t.npsDisclaimer || "Anonymisé · Modéré avant publication"}
+        {t && t.npsDisclaimer || tr("Anonymisé · Modéré avant publication")}
       </div>
     </div>
   );

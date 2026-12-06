@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { exportPlanPDF, exportPlaceCardsPDF } from "../PDFExport";
+import { tr } from "../../../i18n";
 import { useState } from "react";
 import SettingsModal from "../Modals/SettingsModal";
 import { C, THEMES_CONFIG } from "../../../constants";
@@ -38,17 +39,17 @@ export default function TabSettings({ ev, onUpdate, t }) {
             background:"rgba(201,151,58,0.1)", color:"#F0C97A", cursor:"pointer",
             fontSize:13, fontFamily:"Georgia,serif",
           }}>
-            ✏️ {t&&t.edit||"Modifier"}
+            ✏️ {t&&t.edit||tr("Modifier")}
           </button>
         </div>
 
         {/* Infos */}
         <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:12 }}>
           {[
-            { label:t&&t.settingDate||"Date",    value:ev.date     || "—" },
-            { label:"Lieu",                       value:ev.venue    || "—" },
-            { label:t&&t.tables||"Tables",        value:(ev.tables||[]).length },
-            { label:t&&t.guests||"Invités",       value:(ev.guests||[]).length },
+            { label:t&&t.settingDate||tr("Date"),    value:ev.date     || "—" },
+            { label:tr("Lieu"),                       value:ev.venue    || "—" },
+            { label:t&&t.tables||tr("Tables"),        value:(ev.tables||[]).length },
+            { label:t&&t.guests||tr("Invités"),       value:(ev.guests||[]).length },
           ].map(function(item, i) {
             return (
               <div key={i} style={{ background:"rgba(255,255,255,0.03)", borderRadius:10, padding:"12px 16px", border:"1px solid rgba(255,255,255,0.05)" }}>
@@ -61,7 +62,7 @@ export default function TabSettings({ ev, onUpdate, t }) {
 
         {ev.notes && (
           <div style={{ marginTop:16, padding:"12px 16px", background:"rgba(255,255,255,0.03)", borderRadius:10, border:"1px solid rgba(255,255,255,0.05)" }}>
-            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:4 }}>Notes</div>
+            <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", letterSpacing:1, textTransform:"uppercase", marginBottom:4 }}>{tr("Notes")}</div>
             <div style={{ fontSize:13, color:"rgba(255,255,255,0.65)", lineHeight:1.6 }}>{ev.notes}</div>
           </div>
         )}
@@ -88,27 +89,27 @@ export default function TabSettings({ ev, onUpdate, t }) {
         return (
           <div style={{ background:C.card, borderRadius:16, padding:24, border:"1px solid rgba(255,255,255,0.06)", marginBottom:16 }}>
             <div style={{ fontSize:11, fontWeight:700, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:16 }}>
-              Statistiques
+              {tr("Statistiques")}
             </div>
             {/* Compte à rebours */}
             {daysLeft !== null && (
               <div style={{ textAlign:"center", padding:"16px", background:daysLeft < 0?"rgba(192,57,43,0.08)":daysLeft < 7?"rgba(232,132,90,0.08)":"rgba(201,151,58,0.06)", borderRadius:12, border:"1px solid "+(daysLeft<0?"rgba(192,57,43,0.2)":daysLeft<7?"rgba(232,132,90,0.2)":"rgba(201,151,58,0.15)"), marginBottom:16 }}>
                 <div style={{ fontSize:36, fontWeight:800, color:daysLeft<0?C.red:daysLeft<7?"#E8845A":"#F0C97A" }}>
-                  {daysLeft < 0 ? "Passé" : daysLeft === 0 ? "Aujourd'hui !" : daysLeft + " j"}
+                  {daysLeft < 0 ? tr("Passé") : daysLeft === 0 ? tr("Aujourd'hui !") : daysLeft + " j"}
                 </div>
                 <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:4 }}>
-                  {daysLeft < 0 ? "Événement passé" : daysLeft === 0 ? "C'est le grand jour !" : "avant l'événement"}
+                  {daysLeft < 0 ? tr("Événement passé") : daysLeft === 0 ? tr("C'est le grand jour !") : tr("avant l'événement")}
                 </div>
               </div>
             )}
             <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:8 }}>
               {[
-                { label:"Invités",    value:guests.length,      color:"#F0C97A",  sub:confirmed+" confirmés" },
-                { label:"Placés",     value:placed+"/"+guests.length, color:placePct===100?"#27AE60":"#E8845A", sub:placePct+"% placés" },
-                { label:"RSVP",       value:rsvpPct+"%",        color:rsvpPct>70?"#27AE60":"#C9973A", sub:confirmed+" oui · "+(guests.length-confirmed)+" restants" },
-                { label:"Tables",     value:tables.length,      color:"#C9973A",  sub:capacity+" places au total" },
-                { label:"Budget",     value:totalBudget>0?totalBudget+"€":"—", color:"#8B7EC8", sub:costPerGuest?costPerGuest+"€/invité":"non renseigné" },
-                { label:"Capacité",   value:capacity,           color:"rgba(255,255,255,0.6)", sub:capacity-guests.length+" places libres" },
+                { label:tr("Invités"),    value:guests.length,      color:"#F0C97A",  sub:confirmed+tr(" confirmés") },
+                { label:tr("Placés"),     value:placed+"/"+guests.length, color:placePct===100?"#27AE60":"#E8845A", sub:placePct+tr("% placés") },
+                { label:tr("RSVP"),       value:rsvpPct+"%",        color:rsvpPct>70?"#27AE60":"#C9973A", sub:confirmed+tr(" oui · ")+(guests.length-confirmed)+tr(" restants") },
+                { label:tr("Tables"),     value:tables.length,      color:"#C9973A",  sub:capacity+tr(" places au total") },
+                { label:tr("Budget"),     value:totalBudget>0?totalBudget+"€":"—", color:"#8B7EC8", sub:costPerGuest?costPerGuest+tr("€/invité"):tr("non renseigné") },
+                { label:tr("Capacité"),   value:capacity,           color:"rgba(255,255,255,0.6)", sub:capacity-guests.length+tr(" places libres") },
               ].map(function(s, i) {
                 return (
                   <div key={i} style={{ textAlign:"center", padding:"12px 8px", background:"rgba(255,255,255,0.03)", borderRadius:10, border:"1px solid rgba(255,255,255,0.05)" }}>
@@ -135,17 +136,17 @@ export default function TabSettings({ ev, onUpdate, t }) {
 
       {/* ── Exports ──────────────────────────────────── */}
       <div style={{ background:"rgba(255,255,255,0.02)", border:"1px solid rgba(255,255,255,0.06)", borderRadius:14, padding:"20px 24px", marginTop:16 }}>
-        <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", marginBottom:14 }}>EXPORTS & IMPRESSION</div>
+        <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", marginBottom:14 }}>{tr("EXPORTS & IMPRESSION")}</div>
         <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
           <button onClick={function(){ exportPlanPDF(ev); }} style={{ padding:"10px 16px", background:"rgba(201,151,58,0.1)", border:"1px solid rgba(201,151,58,0.25)", borderRadius:10, color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700, display:"flex", alignItems:"center", gap:6 }}>
-            🖨️ Plan de table PDF
+            {tr("🖨️ Plan de table PDF")}
           </button>
           <button onClick={function(){ exportPlaceCardsPDF(ev); }} style={{ padding:"10px 16px", background:"rgba(201,151,58,0.1)", border:"1px solid rgba(201,151,58,0.25)", borderRadius:10, color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700, display:"flex", alignItems:"center", gap:6 }}>
-            🪑 Cartons de placement PDF
+            {tr("🪑 Cartons de placement PDF")}
           </button>
         </div>
         <div style={{ fontSize:11, color:"rgba(255,255,255,0.25)", marginTop:10 }}>
-          S'ouvre dans un nouvel onglet · Compatible avec tous les navigateurs
+          {tr("S'ouvre dans un nouvel onglet · Compatible avec tous les navigateurs")}
         </div>
       </div>
     </div>

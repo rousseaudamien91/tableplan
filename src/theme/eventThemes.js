@@ -1,31 +1,32 @@
+import { tr } from "../i18n";
 export const EVENT_THEMES = {
   mariage: {
-    label: "Mariage",
+    label: tr("Mariage"),
     color: "#E8845A",
     icon: "💍",
   },
   anniversaire: {
-    label: "Anniversaire",
+    label: tr("Anniversaire"),
     color: "#F0C97A",
     icon: "🎉",
   },
   entreprise: {
-    label: "Entreprise",
+    label: tr("Entreprise"),
     color: "#60A5FA",
     icon: "🏢",
   },
   soiree: {
-    label: "Soirée",
+    label: tr("Soirée"),
     color: "#C9973A",
     icon: "🌙",
   },
   loto: {
-    label: "Loto / Quine",
+    label: tr("Loto / Quine"),
     color: "#D35400",
     icon: "🎱",
   },
   autre: {
-    label: "Autre",
+    label: tr("Autre"),
     color: "#9CA3AF",
     icon: "✨",
   },

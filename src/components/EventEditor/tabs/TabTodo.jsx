@@ -1,38 +1,39 @@
 /* eslint-disable */
 import { useState } from "react";
+import { tr } from "../../../i18n";
 import { C } from "../../../constants";
 import { uid } from "../../../utils";
 
 var TODO_CATEGORIES = [
-  { id:"venue",      icon:"🏛️", label:"Lieu",          color:"#8B7EC8" },
-  { id:"food",       icon:"🍽️", label:"Traiteur",       color:"#E8845A" },
-  { id:"music",      icon:"🎵", label:"Musique",         color:"#F0C97A" },
-  { id:"deco",       icon:"💐", label:"Décoration",      color:"#4CAF50" },
-  { id:"guests",     icon:"👤", label:"Invités",         color:"#29B6F6" },
-  { id:"admin",      icon:"📄", label:"Administratif",   color:"#C9973A" },
-  { id:"photo",      icon:"📷", label:"Photo / Vidéo",   color:"#AB47BC" },
-  { id:"other",      icon:"📌", label:"Autre",           color:"rgba(255,255,255,0.4)" },
+  { id:"venue",      icon:"🏛️", label:tr("Lieu"),          color:"#8B7EC8" },
+  { id:"food",       icon:"🍽️", label:tr("Traiteur"),       color:"#E8845A" },
+  { id:"music",      icon:"🎵", label:tr("Musique"),         color:"#F0C97A" },
+  { id:"deco",       icon:"💐", label:tr("Décoration"),      color:"#4CAF50" },
+  { id:"guests",     icon:"👤", label:tr("Invités"),         color:"#29B6F6" },
+  { id:"admin",      icon:"📄", label:tr("Administratif"),   color:"#C9973A" },
+  { id:"photo",      icon:"📷", label:tr("Photo / Vidéo"),   color:"#AB47BC" },
+  { id:"other",      icon:"📌", label:tr("Autre"),           color:"rgba(255,255,255,0.4)" },
 ];
 
 var PRIORITY_STYLES = {
-  high:   { label:"Urgent",  color:"#e05252", bg:"rgba(224,82,82,0.1)"    },
-  medium: { label:"Moyen",   color:"#F0C97A", bg:"rgba(240,201,122,0.1)"  },
-  low:    { label:"Faible",  color:"rgba(255,255,255,0.35)", bg:"rgba(255,255,255,0.03)" },
+  high:   { label:tr("Urgent"),  color:"#e05252", bg:"rgba(224,82,82,0.1)"    },
+  medium: { label:tr("Moyen"),   color:"#F0C97A", bg:"rgba(240,201,122,0.1)"  },
+  low:    { label:tr("Faible"),  color:"rgba(255,255,255,0.35)", bg:"rgba(255,255,255,0.03)" },
 };
 
 var WEDDING_TODOS = [
-  { category:"venue",   label:"Confirmer la réservation du lieu",       priority:"high"   },
-  { category:"food",    label:"Finaliser le menu avec le traiteur",      priority:"high"   },
-  { category:"food",    label:"Confirmer le nombre de couverts",         priority:"high"   },
-  { category:"music",   label:"Rencontrer le DJ / orchestre",            priority:"medium" },
-  { category:"deco",    label:"Commander les fleurs",                    priority:"medium" },
-  { category:"guests",  label:"Envoyer les invitations",                 priority:"high"   },
-  { category:"guests",  label:"Relancer les RSVP en attente",            priority:"medium" },
-  { category:"photo",   label:"Briefer le photographe sur le programme", priority:"medium" },
-  { category:"admin",   label:"Signer le contrat mairie / cérémonie",   priority:"high"   },
-  { category:"admin",   label:"Souscrire une assurance événement",       priority:"low"    },
-  { category:"other",   label:"Préparer le plan de table final",         priority:"high"   },
-  { category:"other",   label:"Préparer les cartons de placement",       priority:"medium" },
+  { category:"venue",   label:tr("Confirmer la réservation du lieu"),       priority:"high"   },
+  { category:"food",    label:tr("Finaliser le menu avec le traiteur"),      priority:"high"   },
+  { category:"food",    label:tr("Confirmer le nombre de couverts"),         priority:"high"   },
+  { category:"music",   label:tr("Rencontrer le DJ / orchestre"),            priority:"medium" },
+  { category:"deco",    label:tr("Commander les fleurs"),                    priority:"medium" },
+  { category:"guests",  label:tr("Envoyer les invitations"),                 priority:"high"   },
+  { category:"guests",  label:tr("Relancer les RSVP en attente"),            priority:"medium" },
+  { category:"photo",   label:tr("Briefer le photographe sur le programme"), priority:"medium" },
+  { category:"admin",   label:tr("Signer le contrat mairie / cérémonie"),   priority:"high"   },
+  { category:"admin",   label:tr("Souscrire une assurance événement"),       priority:"low"    },
+  { category:"other",   label:tr("Préparer le plan de table final"),         priority:"high"   },
+  { category:"other",   label:tr("Préparer les cartons de placement"),       priority:"medium" },
 ];
 
 export default function TabTodo({ ev, onUpdate, t }) {
@@ -86,17 +87,17 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {/* Header + stats */}
       <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:20 }}>
         <div>
-          <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>✅ Checklist organisateur</h2>
+          <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>{tr("✅ Checklist organisateur")}</h2>
           <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>
             {done}/{todos.length} tâches complétées · {pct}%
           </div>
         </div>
         <div style={{ display:"flex", gap:8 }}>
           <button onClick={function(){ setShowTemplates(function(v){ return !v; }); }} style={{ padding:"7px 14px", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
-            ✨ Modèle mariage
+            {tr("✨ Modèle mariage")}
           </button>
           <button onClick={function(){ setShowAdd(true); }} style={{ padding:"7px 16px", border:"none", borderRadius:8, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>
-            + Tâche
+            {tr("+ Tâche")}
           </button>
         </div>
       </div>
@@ -105,7 +106,7 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {todos.length > 0 && (
         <div style={{ marginBottom:20, background:C.card, borderRadius:12, padding:"12px 16px", border:"1px solid rgba(255,255,255,0.05)" }}>
           <div style={{ display:"flex", justifyContent:"space-between", fontSize:11, color:"rgba(255,255,255,0.4)", marginBottom:6 }}>
-            <span>Avancement</span>
+            <span>{tr("Avancement")}</span>
             <span style={{ color:pct===100?"#27AE60":"#F0C97A", fontWeight:700 }}>{pct}%</span>
           </div>
           <div style={{ height:6, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
@@ -126,9 +127,9 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {showTemplates && (
         <div style={{ background:"rgba(201,151,58,0.05)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:12, padding:"16px 20px", marginBottom:20 }}>
           <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:12 }}>
-            <div style={{ fontSize:12, fontWeight:700, color:"#F0C97A" }}>💍 Checklist typique d'un mariage</div>
+            <div style={{ fontSize:12, fontWeight:700, color:"#F0C97A" }}>{tr("💍 Checklist typique d'un mariage")}</div>
             <button onClick={addTemplates} style={{ padding:"6px 14px", borderRadius:8, border:"none", background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontSize:11, fontFamily:"inherit", fontWeight:800 }}>
-              Tout ajouter
+              {tr("Tout ajouter")}
             </button>
           </div>
           <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(220px,1fr))", gap:5 }}>
@@ -150,37 +151,37 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {/* Formulaire ajout */}
       {showAdd && (
         <div style={{ background:C.card, border:"1px solid rgba(201,151,58,0.2)", borderRadius:12, padding:"16px 20px", marginBottom:20 }}>
-          <div style={{ fontSize:11, fontWeight:700, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:12 }}>Nouvelle tâche</div>
+          <div style={{ fontSize:11, fontWeight:700, color:"rgba(255,255,255,0.4)", letterSpacing:1, textTransform:"uppercase", marginBottom:12 }}>{tr("Nouvelle tâche")}</div>
           <input value={newTodo.label} onChange={function(e){ setNewTodo({...newTodo,label:e.target.value}); }}
-            placeholder="Libellé de la tâche *" autoFocus
+            placeholder={tr("Libellé de la tâche *")} autoFocus
             onKeyDown={function(e){ if(e.key==="Enter") addTodo(); }}
             style={{ width:"100%", boxSizing:"border-box", padding:"9px 12px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:13, fontFamily:"inherit", outline:"none", marginBottom:10 }}/>
           <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr 1fr", gap:10, marginBottom:10 }}>
             <div>
-              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>Catégorie</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>{tr("Catégorie")}</div>
               <select value={newTodo.category} onChange={function(e){ setNewTodo({...newTodo,category:e.target.value}); }}
                 style={{ width:"100%", padding:"7px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}>
                 {TODO_CATEGORIES.map(function(c){ return <option key={c.id} value={c.id}>{c.icon} {c.label}</option>; })}
               </select>
             </div>
             <div>
-              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>Priorité</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>{tr("Priorité")}</div>
               <select value={newTodo.priority} onChange={function(e){ setNewTodo({...newTodo,priority:e.target.value}); }}
                 style={{ width:"100%", padding:"7px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}>
-                <option value="high">🔴 Urgent</option>
-                <option value="medium">🟡 Moyen</option>
-                <option value="low">⚪ Faible</option>
+                <option value="high">{tr("🔴 Urgent")}</option>
+                <option value="medium">{tr("🟡 Moyen")}</option>
+                <option value="low">{tr("⚪ Faible")}</option>
               </select>
             </div>
             <div>
-              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>Échéance</div>
+              <div style={{ fontSize:10, color:"rgba(255,255,255,0.4)", marginBottom:4, textTransform:"uppercase" }}>{tr("Échéance")}</div>
               <input type="date" value={newTodo.deadline} onChange={function(e){ setNewTodo({...newTodo,deadline:e.target.value}); }}
                 style={{ width:"100%", boxSizing:"border-box", padding:"7px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:12, fontFamily:"inherit", outline:"none", colorScheme:"dark" }}/>
             </div>
           </div>
           <div style={{ display:"flex", gap:8 }}>
-            <button onClick={function(){ setShowAdd(false); }} style={{ padding:"7px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>Annuler</button>
-            <button onClick={addTodo} style={{ padding:"7px 18px", border:"none", borderRadius:8, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>Ajouter</button>
+            <button onClick={function(){ setShowAdd(false); }} style={{ padding:"7px 14px", border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>{tr("Annuler")}</button>
+            <button onClick={addTodo} style={{ padding:"7px 18px", border:"none", borderRadius:8, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:12, fontFamily:"inherit" }}>{tr("Ajouter")}</button>
           </div>
         </div>
       )}
@@ -189,10 +190,10 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {todos.length > 0 && (
         <div style={{ display:"flex", gap:6, marginBottom:16, flexWrap:"wrap", alignItems:"center" }}>
           <button onClick={function(){ setFilterDone(function(v){ return !v; }); }} style={{ padding:"4px 10px", borderRadius:6, border:"1px solid "+(filterDone?"rgba(201,151,58,0.4)":"rgba(255,255,255,0.06)"), background:filterDone?"rgba(201,151,58,0.1)":"none", color:filterDone?"#F0C97A":"rgba(255,255,255,0.35)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-            Masquer faites
+            {tr("Masquer faites")}
           </button>
           <button onClick={function(){ setFilterCat("all"); }} style={{ padding:"4px 10px", borderRadius:6, border:"1px solid "+(filterCat==="all"?"rgba(201,151,58,0.4)":"rgba(255,255,255,0.06)"), background:filterCat==="all"?"rgba(201,151,58,0.1)":"none", color:filterCat==="all"?"#F0C97A":"rgba(255,255,255,0.35)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
-            Toutes
+            {tr("Toutes")}
           </button>
           {TODO_CATEGORIES.filter(function(cat){ return todos.some(function(t){ return t.category===cat.id; }); }).map(function(cat) {
             return (
@@ -208,9 +209,9 @@ export default function TabTodo({ ev, onUpdate, t }) {
       {todos.length === 0 && !showAdd && (
         <div style={{ textAlign:"center", padding:"48px 20px", color:"rgba(255,255,255,0.25)" }}>
           <div style={{ fontSize:40, marginBottom:12 }}>✅</div>
-          <div style={{ fontSize:15, marginBottom:6, color:"rgba(255,255,255,0.4)" }}>Aucune tâche pour le moment</div>
+          <div style={{ fontSize:15, marginBottom:6, color:"rgba(255,255,255,0.4)" }}>{tr("Aucune tâche pour le moment")}</div>
           <button onClick={function(){ setShowTemplates(true); }} style={{ padding:"9px 20px", borderRadius:10, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.1)", color:"#F0C97A", cursor:"pointer", fontSize:13, fontFamily:"inherit", marginTop:12 }}>
-            ✨ Utiliser la checklist mariage
+            {tr("✨ Utiliser la checklist mariage")}
           </button>
         </div>
       )}

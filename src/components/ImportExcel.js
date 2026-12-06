@@ -1,5 +1,6 @@
 /* eslint-disable */
 import { useState, useRef } from "react";
+import { tr } from "../i18n";
 import { C } from "../theme";
 import { Btn, Modal } from "./UI";
 
@@ -129,7 +130,7 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
   }
 
   return (
-    <Modal open={open} onClose={handleClose} title="📥 Importer des invités" width={580}>
+    <Modal open={open} onClose={handleClose} title={tr("📥 Importer des invités")} width={580}>
       {step === 'upload' && (
         <div style={{ display:'flex', flexDirection:'column', gap:20 }}>
 
@@ -144,10 +145,10 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
           >
             <div style={{ fontSize:40, marginBottom:12 }}>📂</div>
             <div style={{ fontSize:15, fontWeight:700, color:'#ffffff', marginBottom:6 }}>
-              Cliquez pour sélectionner un fichier
+              {tr("Cliquez pour sélectionner un fichier")}
             </div>
             <div style={{ fontSize:12, color:'rgba(255,255,255,0.35)', marginTop:8 }}>
-              Formats supportés : .csv · .txt
+              {tr("Formats supportés : .csv · .txt")}
             </div>
           </div>
           <input
@@ -155,7 +156,7 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
             style={{ display:'none' }} onChange={handleFile}
           />
 
-          {loading && <div style={{ textAlign:'center', color:C.gold }}>⏳ Lecture...</div>}
+          {loading && <div style={{ textAlign:'center', color:C.gold }}>{tr("⏳ Lecture...")}</div>}
           {error && (
             <div style={{ color:'#e05252', fontSize:13, padding:'10px 14px', background:'rgba(224,82,82,0.1)', borderRadius:8 }}>
               ❌ {error}
@@ -165,9 +166,9 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
           {/* Guide */}
           <div style={{ background:'#13131e', borderRadius:10, padding:'14px 16px', fontSize:12, color:'rgba(255,255,255,0.5)' }}>
             <div style={{ color:C.gold, fontWeight:700, marginBottom:8 }}>📋 Format attendu (CSV)</div>
-            <code style={{ color:'#ffffff', display:'block', marginBottom:4 }}>Nom,Email,Régime,Table,Notes</code>
-            <code style={{ color:'rgba(255,255,255,0.6)', display:'block' }}>Dupont Marie,marie@ex.fr,standard,1,VIP</code>
-            <div style={{ marginTop:8 }}>Colonnes détectées auto : nom, email, régime, table, notes, téléphone</div>
+            <code style={{ color:'#ffffff', display:'block', marginBottom:4 }}>{tr("Nom,Email,Régime,Table,Notes")}</code>
+            <code style={{ color:'rgba(255,255,255,0.6)', display:'block' }}>{tr("Dupont Marie,marie@ex.fr,standard,1,VIP")}</code>
+            <div style={{ marginTop:8 }}>{tr("Colonnes détectées auto : nom, email, régime, table, notes, téléphone")}</div>
           </div>
 
           {/* Modèle CSV à télécharger */}
@@ -176,7 +177,7 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
             download="modele_invites.csv"
             style={{ textDecoration:'none', textAlign:'center' }}
           >
-            <Btn variant="ghost" small>⬇ Télécharger le modèle CSV</Btn>
+            <Btn variant="ghost" small>{tr("⬇ Télécharger le modèle CSV")}</Btn>
           </a>
         </div>
       )}
@@ -224,14 +225,14 @@ function ImportModal({ open, onClose, onImport, existingGuests }) {
           </div>
 
           <div style={{ display:'flex', gap:10, flexWrap:'wrap' }}>
-            <Btn variant="ghost" onClick={reset}>← Recommencer</Btn>
+            <Btn variant="ghost" onClick={reset}>{tr("← Recommencer")}</Btn>
             {duplicates.length > 0 && (
               <Btn variant="ghost" onClick={function() { doImport(false); }}>
-                Tout importer ({guests.length})
+                {tr("Tout importer (")}{guests.length})
               </Btn>
             )}
             <Btn onClick={function() { doImport(true); }} style={{ flex:1 }}>
-              ✅ Importer {duplicates.length > 0 ? 'sans doublons (' + (guests.length - duplicates.length) + ')' : guests.length + ' invités'}
+              {tr("✅ Importer")}{" "}{duplicates.length > 0 ? 'sans doublons (' + (guests.length - duplicates.length) + ')' : guests.length + ' invités'}
             </Btn>
           </div>
         </div>
