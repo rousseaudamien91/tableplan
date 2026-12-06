@@ -518,5 +518,8 @@ const EN = {
   "tables sélectionnées": "tables selected",
   "Faites glisser l'une d'elles pour déplacer tout le groupe": "Drag any of them to move the whole group",
   "Désélectionner": "Deselect",
+  "Grille": "Grid",
+  "Affiche une grille et aligne les tables dessus quand vous les déplacez": "Shows a grid and snaps tables to it when you move them",
+  "Tout sélectionner": "Select all",
 };
 export default EN;

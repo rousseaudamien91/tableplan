@@ -89,7 +89,7 @@ export default function EventEditor({ ev, onUpdate, onBack, user, guestMode }) {
             </button>
           </div>
           <div style={{ flex:1, overflow:"auto" }}>
-            <TabPlan ev={ev} onUpdate={handleUpdate} showAddTable={showAddTable} setShowAddTable={setShowAddTable} onTableClick={function(table,pos){ setTablePopover({table,position:pos}); }} t={t} />
+            <TabPlan ev={ev} onUpdate={handleUpdate} showAddTable={showAddTable} setShowAddTable={setShowAddTable} onTableClick={function(table,pos){ setTablePopover(table ? {table,position:pos} : null); }} t={t} />
           </div>
         </div>
       )}
@@ -117,7 +117,7 @@ export default function EventEditor({ ev, onUpdate, onBack, user, guestMode }) {
       {/* Onglets */}
       {activeTab === "plan" && (
         <TabPlan ev={ev} onUpdate={handleUpdate} showAddTable={showAddTable} setShowAddTable={setShowAddTable}
-          onTableClick={function(table,pos){ setTablePopover({table,position:pos}); }} t={t} />
+          onTableClick={function(table,pos){ setTablePopover(table ? {table,position:pos} : null); }} t={t} />
       )}
       {activeTab === "guests" && (
         <TabGuests ev={ev} onUpdate={handleUpdate} showAddGuest={showAddGuest} setShowAddGuest={setShowAddGuest} t={t} />

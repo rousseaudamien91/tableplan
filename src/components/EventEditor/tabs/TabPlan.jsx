@@ -25,6 +25,23 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   var [selectedObstacle,    setSelectedObstacle]    = useState(null);
   var [selectedTables,      setSelectedTables]      = useState([]);
   var [multiMode,           setMultiMode]           = useState(false);
+  var [gridMode,            setGridModeState]       = useState(function(){ try { return localStorage.getItem("tableMaitreGrid") === "1"; } catch(e) { return false; } });
+  function setGridMode(v) { setGridModeState(v); try { localStorage.setItem("tableMaitreGrid", v ? "1" : "0"); } catch(e) {} }
+  function toggleTableSel(id) { setSelectedTables(function(cur){ return cur.includes(id) ? cur.filter(function(x){ return x !== id; }) : cur.concat([id]); }); }
+
+  // Touche Suppr / Retour arrière : supprime les tables sélectionnées (hors champ de saisie)
+  useEffect(function(){
+    function onKey(e) {
+      if (e.key !== "Delete" && e.key !== "Backspace") return;
+      var tag = (e.target && e.target.tagName) || "";
+      if (/INPUT|TEXTAREA|SELECT/.test(tag) || (e.target && e.target.isContentEditable)) return;
+      if (!selectedTables.length) return;
+      e.preventDefault();
+      removeSelectedTables();
+    }
+    window.addEventListener("keydown", onKey);
+    return function(){ window.removeEventListener("keydown", onKey); };
+  });
   var [highlightAvailable,  setHighlightAvailable]  = useState(false);
   var [showConstraint,      setShowConstraint]       = useState(false);
   var [showQuick,        setShowQuick]        = useState(false);
@@ -296,6 +313,11 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 style={{ padding:"5px 12px", borderRadius:99, border:"1px solid rgba(201,151,58,0.5)", background: multiMode ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(201,151,58,0.1)", color: multiMode ? "#0d0d14" : "var(--tm-gold-text)", cursor:"pointer", fontSize:12.5, fontWeight:700, fontFamily:"inherit" }}>
                 {multiMode ? "☑ " : "☐ "}{tr("Sélection multiple")}
               </button>
+              <button onClick={function(){ setGridMode(!gridMode); }}
+                title={tr("Affiche une grille et aligne les tables dessus quand vous les déplacez")}
+                style={{ padding:"5px 12px", borderRadius:99, border:"1px solid rgba(201,151,58,0.5)", background: gridMode ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(201,151,58,0.1)", color: gridMode ? "#0d0d14" : "var(--tm-gold-text)", cursor:"pointer", fontSize:12.5, fontWeight:700, fontFamily:"inherit" }}>
+                {gridMode ? "☑ " : "☐ "}{tr("Grille")}
+              </button>
               <span style={{ fontSize:12, fontWeight:700, color:"rgba(var(--tm-ink),0.66)", marginRight:4, marginLeft:6 }}>{tr("Ajouter au plan :")}</span>
               {OBSTACLE_TYPES.map(function(o){
                 return (
@@ -310,6 +332,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                   <span style={{ fontSize:13, fontWeight:800, color:"var(--tm-gold-text)" }}>{selectedTables.length} {tr("tables sélectionnées")}</span>
                   <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.66)" }}>{tr("Faites glisser l'une d'elles pour déplacer tout le groupe")}</span>
                   <span style={{ flex:1 }}/>
+                  <button onClick={function(){ setSelectedTables(tables.map(function(t){ return t.id; })); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(var(--tm-ink),0.2)", background:"var(--tm-surface)", color:"var(--tm-strong)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit" }}>{tr("Tout sélectionner")}</button>
                   <button onClick={removeSelectedTables} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(224,82,82,0.5)", background:"rgba(224,82,82,0.12)", color:"#e07070", cursor:"pointer", fontSize:12.5, fontFamily:"inherit", fontWeight:700 }}>🗑 {tr("Supprimer")}</button>
                   <button onClick={function(){ setSelectedTables([]); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(var(--tm-ink),0.2)", background:"var(--tm-surface)", color:"var(--tm-strong)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit" }}>✕ {tr("Désélectionner")}</button>
                 </div>
@@ -358,6 +381,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 selectedTables={selectedTables}
                 onSelectTables={setSelectedTables}
                 multiMode={multiMode}
+                gridMode={gridMode}
               />
               </div>
             </div>
@@ -411,19 +435,34 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 <div style={{ fontSize:14 }}>Aucune table — cliquez "+ Table" pour en ajouter</div>
               </div>
             ) : (
+              <div>
+              <div style={{ display:"flex", alignItems:"center", flexWrap:"wrap", gap:8, marginBottom:14 }}>
+                <label style={{ display:"flex", alignItems:"center", gap:6, fontSize:13, color:"var(--tm-strong)", cursor:"pointer" }}>
+                  <input type="checkbox" checked={selectedTables.length === tables.length} onChange={function(e){ setSelectedTables(e.target.checked ? tables.map(function(t){ return t.id; }) : []); }} />
+                  {tr("Tout sélectionner")}
+                </label>
+                {selectedTables.length > 0 && (
+                  <>
+                    <span style={{ fontSize:13, fontWeight:800, color:"var(--tm-gold-text)", marginLeft:8 }}>{selectedTables.length} {tr("tables sélectionnées")}</span>
+                    <button onClick={removeSelectedTables} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(224,82,82,0.5)", background:"rgba(224,82,82,0.12)", color:"#e07070", cursor:"pointer", fontSize:12.5, fontFamily:"inherit", fontWeight:700 }}>🗑 {tr("Supprimer")}</button>
+                    <button onClick={function(){ setSelectedTables([]); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(var(--tm-ink),0.2)", background:"var(--tm-surface)", color:"var(--tm-strong)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit" }}>✕ {tr("Désélectionner")}</button>
+                  </>
+                )}
+              </div>
               <div style={{ display:"grid", gridTemplateColumns:"repeat(auto-fill,minmax(260px,1fr))", gap:14 }}>
                 {tables.map(function(tbl) {
                   var tblGuests = guests.filter(function(g){ return g.tableId === tbl.id; });
                   var tblPct    = tbl.capacity > 0 ? Math.round(tblGuests.length / tbl.capacity * 100) : 0;
                   var tblColor  = tbl.color || C.gold;
                   return (
-                    <div key={tbl.id} style={{ background:C.card, border:"1px solid rgba(var(--tm-ink),0.06)", borderRadius:14, padding:"16px 18px", position:"relative" }}>
+                    <div key={tbl.id} style={{ background:C.card, border: selectedTables.includes(tbl.id) ? "1px solid rgba(201,151,58,0.8)" : "1px solid rgba(var(--tm-ink),0.06)", borderRadius:14, padding:"16px 18px", position:"relative" }}>
                       {/* Barre couleur */}
                       <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"14px 14px 0 0", background:tblColor }}/>
 
                       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
                         <div>
-                          <div style={{ fontWeight:800, fontSize:15, color:"var(--tm-strong)" }}>
+                          <div style={{ fontWeight:800, fontSize:15, color:"var(--tm-strong)", display:"flex", alignItems:"center", gap:8 }}>
+                            <input type="checkbox" checked={selectedTables.includes(tbl.id)} onChange={function(){ toggleTableSel(tbl.id); }} style={{ cursor:"pointer" }} />
                             {tr("Table")}{" "}{tbl.number}{tbl.label ? " — "+tbl.label : ""}
                           </div>
                           <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.62)", marginTop:2 }}>
@@ -459,6 +498,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                     </div>
                   );
                 })}
+              </div>
               </div>
             )}
           </div>

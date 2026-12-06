@@ -236,7 +236,9 @@ function initials(name) {
   return ((parts[0] || "")[0] || "").toUpperCase() + ((parts[1] || "")[0] || "").toUpperCase();
 }
 
-function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames, onUpdateObstacles, selectedObstacle, onSelectObstacle, selectedTables, onSelectTables, multiMode }) {
+const GRID_STEP = 20; // pas de la grille magnétique (unités du plan)
+
+function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames, onUpdateObstacles, selectedObstacle, onSelectObstacle, selectedTables, onSelectTables, multiMode, gridMode }) {
   const { W: CANVAS_W, H: CANVAS_H } = planSize(ev);
   const svgRef = useRef(null);
   const [dragging, setDraggingState] = useState(null);
@@ -276,16 +278,18 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
     const pt = getSVGPoint(e);
     moved.current = false;
     const additive = e.shiftKey || e.ctrlKey || e.metaKey || multiMode;
-    let sel = multi;
+    let sel = multi.length ? multi : (selectedTable && selectedTable !== tableId && ev.tables.some(function(t){ return t.id === selectedTable; }) ? [selectedTable] : []);
     if (additive) {
       if (!sel.includes(tableId)) sel = sel.concat([tableId]);
       if (onSelectTables) onSelectTables(sel);
+      if (onTableClick) onTableClick(null);
+      if (selectedTable && onSelectTable) onSelectTable(null); // ferme la fiche de table : elle masquerait le plan pendant le glisser
     } else if (!sel.includes(tableId)) {
       sel = [];
       if (onSelectTables && multi.length) onSelectTables([]);
     }
     if (sel.length > 1 || (additive && sel.length >= 1)) {
-      setDragging({ group: ev.tables.filter(function(t){ return sel.includes(t.id); }).map(function(t){ return { id:t.id, x:t.x, y:t.y }; }), startX: pt.x, startY: pt.y, toggleId: additive ? tableId : null, wasSelected: multi.includes(tableId) });
+      setDragging({ group: ev.tables.filter(function(t){ return sel.includes(t.id); }).map(function(t){ return { id:t.id, x:t.x, y:t.y }; }), startX: pt.x, startY: pt.y, leadId: tableId, toggleId: additive ? tableId : null, wasSelected: multi.includes(tableId) });
       return;
     }
     const table = ev.tables.find(function(tbl2){ return tbl2.id === tableId; });
@@ -295,6 +299,7 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
   // Glisser sur le fond : rectangle de sélection (souris, ou doigt en mode multiple)
   const handleBackgroundDown = (e) => {
     if (onSelectObstacle) onSelectObstacle(null);
+    if (onTableClick && !e.touches) onTableClick(null);
     if (e.touches && !multiMode) return; // au doigt, hors mode multiple : on laisse défiler le plan
     const pt = getSVGPoint(e);
     moved.current = false;
@@ -305,8 +310,9 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
     const dragging = dragRef.current;
     if (!dragging) return;
     const pt = getSVGPoint(e);
-    const clampX = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_W-50, v))); };
-    const clampY = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_H-50, v))); };
+    const snap = function(v){ return gridMode ? Math.round(v / GRID_STEP) * GRID_STEP : v; };
+    const clampX = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_W-50, snap(v)))); };
+    const clampY = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_H-50, snap(v)))); };
     if (dragging.lasso) {
       moved.current = true;
       setDragging({ ...dragging, lasso: { ...dragging.lasso, x1: pt.x, y1: pt.y } });
@@ -316,17 +322,20 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       moved.current = true;
       if (onUpdateObstacles) onUpdateObstacles(obstacles.map(function(o){
         return o.id === dragging.obstacleId
-          ? { ...o, x: Math.round(Math.max(20, Math.min(CANVAS_W-20, pt.x - dragging.offsetX))), y: Math.round(Math.max(20, Math.min(CANVAS_H-20, pt.y - dragging.offsetY))) }
+          ? { ...o, x: Math.round(Math.max(20, Math.min(CANVAS_W-20, snap(pt.x - dragging.offsetX)))), y: Math.round(Math.max(20, Math.min(CANVAS_H-20, snap(pt.y - dragging.offsetY)))) }
           : o;
       }));
       return;
     }
     if (dragging.group) {
-      const dx = pt.x - dragging.startX, dy = pt.y - dragging.startY;
+      let dx = pt.x - dragging.startX, dy = pt.y - dragging.startY;
       if (Math.abs(dx) + Math.abs(dy) > 3) moved.current = true;
       if (!moved.current) return;
       const orig = {}; dragging.group.forEach(function(g){ orig[g.id] = g; });
-      onUpdateTables(ev.tables.map(function(tbl){ return orig[tbl.id] ? { ...tbl, x: clampX(orig[tbl.id].x + dx), y: clampY(orig[tbl.id].y + dy) } : tbl; }));
+      const lead = orig[dragging.leadId];
+      if (gridMode && lead) { dx = snap(lead.x + dx) - lead.x; dy = snap(lead.y + dy) - lead.y; }
+      const lim = function(v, max){ return Math.round(Math.max(50, Math.min(max - 50, v))); };
+      onUpdateTables(ev.tables.map(function(tbl){ return orig[tbl.id] ? { ...tbl, x: lim(orig[tbl.id].x + dx, CANVAS_W), y: lim(orig[tbl.id].y + dy, CANVAS_H) } : tbl; }));
       return;
     }
     moved.current = true;
@@ -336,7 +345,7 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       }
       return tbl;
     }));
-  }, [dragging, ev.tables, obstacles, getSVGPoint, onUpdateTables, onUpdateObstacles, CANVAS_W, CANVAS_H]);
+  }, [dragging, ev.tables, obstacles, getSVGPoint, onUpdateTables, onUpdateObstacles, CANVAS_W, CANVAS_H, gridMode]);
 
   const handleMouseUp = useCallback(() => {
     const dragging = dragRef.current;
@@ -345,7 +354,7 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       const x0 = Math.min(L.x0, L.x1), x1 = Math.max(L.x0, L.x1), y0 = Math.min(L.y0, L.y1), y1 = Math.max(L.y0, L.y1);
       if (x1 - x0 > 8 || y1 - y0 > 8) {
         const inside = ev.tables.filter(function(t){ return t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1; }).map(function(t){ return t.id; });
-        const base = dragging.add ? multi : [];
+        const base = dragging.add ? (multi.length ? multi : (selectedTable ? [selectedTable] : [])) : [];
         if (onSelectTables) onSelectTables(base.concat(inside.filter(function(id){ return !base.includes(id); })));
       } else if (onSelectTables && multi.length && !dragging.add) {
         onSelectTables([]);
@@ -354,7 +363,15 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       onSelectTables(multi.filter(function(id){ return id !== dragging.toggleId; })); // clic sans bouger : retire de la sélection
     }
     setDragging(null);
-  }, [dragging, ev.tables, multi, onSelectTables]);
+  }, [dragging, ev.tables, multi, onSelectTables, selectedTable]);
+
+  // Pendant un glisser à la souris, on suit la souris sur toute la fenêtre (même au-dessus d'une fiche ou hors du plan)
+  useEffect(function(){
+    if (!dragging) return undefined;
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return function(){ window.removeEventListener("mousemove", handleMouseMove); window.removeEventListener("mouseup", handleMouseUp); };
+  }, [dragging, handleMouseMove, handleMouseUp]);
 
   const polyPoints = (pts) => pts.map(p => `${p.x},${p.y}`).join(" ");
   var theme = THEMES_CONFIG[ev.type] || THEMES_CONFIG.autre;
@@ -366,9 +383,6 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       aria-label={`Plan de table de l'événement. ${ev.tables.length} tables, ${ev.guests.filter(g=>g.tableId).length} invités placés sur ${ev.guests.length} au total.`}
       viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
       style={{ width:"100%", display:"block", background:"var(--tm-plan)", borderRadius:12, border:"1px solid rgba(201,151,58,0.15)", cursor:"default", userSelect:"none", touchAction: (dragging || multiMode) ? "none" : "auto" }}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
       onTouchMove={handleMouseMove}
       onTouchEnd={handleMouseUp}
     >
@@ -376,8 +390,12 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
         <pattern id="fp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
           <path d="M 40 0 L 0 0 0 40" fill="none" stroke={C.muted} strokeWidth=".3" strokeOpacity=".15"/>
         </pattern>
+        <pattern id="fp-grid-on" width={GRID_STEP * 2} height={GRID_STEP * 2} patternUnits="userSpaceOnUse">
+          <path d={"M " + GRID_STEP + " 0 L " + GRID_STEP + " " + (GRID_STEP * 2) + " M 0 " + GRID_STEP + " L " + (GRID_STEP * 2) + " " + GRID_STEP} fill="none" style={{ stroke:"var(--tm-gold)" }} strokeWidth=".5" strokeOpacity=".18"/>
+          <path d={"M " + (GRID_STEP * 2) + " 0 L 0 0 0 " + (GRID_STEP * 2)} fill="none" style={{ stroke:"var(--tm-gold)" }} strokeWidth=".8" strokeOpacity=".35"/>
+        </pattern>
       </defs>
-      <rect width={CANVAS_W} height={CANVAS_H} fill="url(#fp-grid)" onMouseDown={handleBackgroundDown} onTouchStart={handleBackgroundDown} />
+      <rect width={CANVAS_W} height={CANVAS_H} fill={gridMode ? "url(#fp-grid-on)" : "url(#fp-grid)"} onMouseDown={handleBackgroundDown} onTouchStart={handleBackgroundDown} />
 
       {/* Room */}
       {ev.roomShape?.length >= 3 && (
