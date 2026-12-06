@@ -40,7 +40,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
       x: Math.round((clientX - rect.left) * scaleX),
       y: Math.round((clientY - rect.top) * scaleY),
     };
-  }, []);
+  }, [CANVAS_W, CANVAS_H]);
 
   const handleSVGClick = useCallback((e) => {
     if (mode !== "draw") return;
@@ -194,6 +194,22 @@ const TABLE_R = 44;
 const TABLE_RECT_W = 80;
 const TABLE_RECT_H = 44;
 
+// Obstacles et repères posables sur le plan (taille de base en unités du plan)
+const OBSTACLE_TYPES = [
+  { id:"stage",    icon:"🎤", label:"Scène",          w:220, h:90,  color:"#8B7EC8" },
+  { id:"dance",    icon:"💃", label:"Piste de danse", w:170, h:170, color:"#E8845A" },
+  { id:"bar",      icon:"🍸", label:"Bar",            w:160, h:50,  color:"#2980B9" },
+  { id:"buffet",   icon:"🍽️", label:"Buffet",         w:180, h:50,  color:"#27AE60" },
+  { id:"dj",       icon:"🎧", label:"DJ",             w:90,  h:60,  color:"#C9973A" },
+  { id:"pillar",   icon:"⬛", label:"Pilier",         w:40,  h:40,  color:"#8A7355" },
+  { id:"entrance", icon:"🚶", label:"Entrée salle",   w:90,  h:30,  color:"#27AE60" },
+  { id:"exit",     icon:"🚪", label:"Sortie",         w:90,  h:30,  color:"#e05252" },
+  { id:"wc",       icon:"🚻", label:"Toilettes",      w:80,  h:60,  color:"#5DADE2" },
+  { id:"photo",    icon:"📸", label:"Photobooth",     w:80,  h:80,  color:"#D35FA0" },
+  { id:"gifts",    icon:"🎁", label:"Cadeaux",        w:80,  h:60,  color:"#C9973A" },
+];
+function obstacleType(id) { return OBSTACLE_TYPES.find(function(o){ return o.id === id; }) || OBSTACLE_TYPES[0]; }
+
 // Places autour d'une table : cercle pour les rondes, deux rangées pour les rectangulaires
 function seatRadius(tbl) {
   var cap = Math.max(1, tbl.capacity || 1);
@@ -220,7 +236,7 @@ function initials(name) {
   return ((parts[0] || "")[0] || "").toUpperCase() + ((parts[1] || "")[0] || "").toUpperCase();
 }
 
-function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames }) {
+function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames, onUpdateObstacles, selectedObstacle, onSelectObstacle }) {
   const { W: CANVAS_W, H: CANVAS_H } = planSize(ev);
   const svgRef = useRef(null);
   const [dragging, setDragging] = useState(null);
@@ -236,7 +252,16 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
     const clientX = e.touches ? e.touches[0].clientX : e.clientX;
     const clientY = e.touches ? e.touches[0].clientY : e.clientY;
     return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
-  }, []);
+  }, [CANVAS_W, CANVAS_H]);
+
+  const obstacles = ev.obstacles || [];
+  const handleObstacleDown = (e, id) => {
+    e.stopPropagation();
+    const pt = getSVGPoint(e);
+    const o = obstacles.find(function(x){ return x.id === id; });
+    if (onSelectObstacle) onSelectObstacle(id);
+    setDragging({ obstacleId: id, offsetX: pt.x - o.x, offsetY: pt.y - o.y });
+  };
 
   const handleMouseDown = (e, tableId) => {
     e.stopPropagation();
@@ -248,13 +273,21 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
   const handleMouseMove = useCallback((e) => {
     if (!dragging) return;
     const pt = getSVGPoint(e);
+    if (dragging.obstacleId) {
+      if (onUpdateObstacles) onUpdateObstacles(obstacles.map(function(o){
+        return o.id === dragging.obstacleId
+          ? { ...o, x: Math.round(Math.max(20, Math.min(CANVAS_W-20, pt.x - dragging.offsetX))), y: Math.round(Math.max(20, Math.min(CANVAS_H-20, pt.y - dragging.offsetY))) }
+          : o;
+      }));
+      return;
+    }
     onUpdateTables(ev.tables.map(function(tbl){
       if (tbl.id === dragging.tableId) {
         return { ...tbl, x: Math.max(50, Math.min(CANVAS_W-50, pt.x - dragging.offsetX)), y: Math.max(50, Math.min(CANVAS_H-50, pt.y - dragging.offsetY)) };
       }
       return tbl;
     }));
-  }, [dragging, ev.tables, getSVGPoint, onUpdateTables]);
+  }, [dragging, ev.tables, obstacles, getSVGPoint, onUpdateTables, onUpdateObstacles, CANVAS_W, CANVAS_H]);
 
   const handleMouseUp = useCallback(() => setDragging(null), []);
 
@@ -277,12 +310,33 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
           <path d="M 40 0 L 0 0 0 40" fill="none" stroke={C.muted} strokeWidth=".3" strokeOpacity=".15"/>
         </pattern>
       </defs>
-      <rect width={CANVAS_W} height={CANVAS_H} fill="url(#fp-grid)" />
+      <rect width={CANVAS_W} height={CANVAS_H} fill="url(#fp-grid)" onClick={function(){ if (onSelectObstacle) onSelectObstacle(null); }} />
 
       {/* Room */}
       {ev.roomShape?.length >= 3 && (
         <polygon points={polyPoints(ev.roomShape)} fill={theme.color + "08"} stroke={theme.color} strokeWidth="2"/>
       )}
+
+      {/* Obstacles et repères */}
+      {obstacles.map(function(o) {
+        var ty = obstacleType(o.type);
+        var sc = o.scale || 1, w = ty.w * sc, h = ty.h * sc;
+        var sel = selectedObstacle === o.id;
+        var label = o.label || tr(ty.label);
+        var fs = Math.max(9, Math.min(16, Math.min(w, h) * 0.28));
+        return (
+          <g key={o.id} transform={"rotate(" + (o.rot || 0) + " " + o.x + " " + o.y + ")"} style={{ cursor:"move" }}
+            onMouseDown={function(e){ handleObstacleDown(e, o.id); }}
+            onClick={function(e){ e.stopPropagation(); }}>
+            <title>{label}</title>
+            <rect x={o.x - w/2} y={o.y - h/2} width={w} height={h} rx={o.type === "pillar" ? 4 : o.type === "dance" ? 18 : 10}
+              fill={ty.color + "2e"} stroke={ty.color} strokeWidth={sel ? 3 : 1.5} strokeDasharray={o.type === "dance" ? "6,4" : "none"}/>
+            {sel && <rect x={o.x - w/2 - 6} y={o.y - h/2 - 6} width={w + 12} height={h + 12} rx="12" fill="none" stroke={ty.color} strokeDasharray="4,3" opacity=".7"/>}
+            <text x={o.x} y={o.y + (h > 44 ? -2 : fs * 0.35)} textAnchor="middle" fontSize={h > 44 ? fs * 1.5 : fs} style={{ pointerEvents:"none" }}>{h > 44 ? ty.icon : ty.icon + " " + label}</text>
+            {h > 44 && <text x={o.x} y={o.y + fs * 1.3} textAnchor="middle" fontSize={fs} fontWeight="700" fontFamily="Georgia,serif" style={{ fill: ty.color, pointerEvents:"none" }}>{label}</text>}
+          </g>
+        );
+      })}
 
       {/* Tables */}
       {ev.tables.map(function(tbl) {
@@ -400,4 +454,4 @@ ${seated.length}/${tbl.capacity} places`}</title>
 // ═══════════════════════════════════════════════════════════════
 
 
-export { RoomShapeEditor, FloorPlan, PLAN_SIZES, planSize };
+export { RoomShapeEditor, FloorPlan, PLAN_SIZES, planSize, OBSTACLE_TYPES };

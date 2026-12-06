@@ -48,3 +48,10 @@ body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; background: v
 /* Pastilles de place : apparition douce */
 @keyframes tm-seat-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 .tm-seat-taken { animation: tm-seat-pop .35s ease-out; transform-box: fill-box; transform-origin: center; }
+
+/* Confettis (placement terminé) */
+.tm-confetti { position: absolute; top: -12px; width: 9px; height: 14px; border-radius: 2px; opacity: .95; animation-name: tm-fall; animation-timing-function: cubic-bezier(.3,.6,.5,1); animation-fill-mode: forwards; }
+@keyframes tm-fall { to { transform: translateY(105vh) rotate(720deg); opacity: .8; } }
+.tm-confetti-msg { position: absolute; top: 38%; left: 50%; transform: translate(-50%, -50%); padding: 16px 28px; border-radius: 16px; font: 800 22px Georgia, serif; color: #0d0d14; background: linear-gradient(135deg,#C9973A,#F0C97A); box-shadow: 0 12px 40px rgba(0,0,0,.35); animation: tm-pop .5s ease-out; }
+@keyframes tm-pop { from { transform: translate(-50%, -50%) scale(.6); opacity: 0; } to { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .tm-confetti { display: none; } }

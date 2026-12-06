@@ -1,7 +1,7 @@
 /* eslint-disable */
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { tr } from "../../../i18n";
-import { FloorPlan, RoomShapeEditor, PLAN_SIZES, planSize } from "../../FloorPlan";
+import { FloorPlan, RoomShapeEditor, PLAN_SIZES, planSize, OBSTACLE_TYPES } from "../../FloorPlan";
 import Btn from "../../ui/Btn";
 import AddTableModal    from "../Modals/AddTableModal";
 import QuickTablesModal from "../Modals/QuickTablesModal";
@@ -22,6 +22,7 @@ var PLAN_TABS = [
 export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, onTableClick, t }) {
   var [subTab,              setSubTab]              = useState("floor");
   var [selectedTable,       setSelectedTable]       = useState(null);
+  var [selectedObstacle,    setSelectedObstacle]    = useState(null);
   var [highlightAvailable,  setHighlightAvailable]  = useState(false);
   var [showConstraint,      setShowConstraint]       = useState(false);
   var [showQuick,        setShowQuick]        = useState(false);
@@ -41,6 +42,19 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   var seated   = guests.filter(function(g){ return g.tableId; }).length;
   var unseated = guests.length - seated;
   var pct      = guests.length > 0 ? Math.round(seated / guests.length * 100) : 0;
+
+  // 🎉 Confettis quand le dernier invité est placé (passage à 100 %)
+  var [confetti, setConfetti] = useState(false);
+  var prevPct = useRef(pct);
+  useEffect(function() {
+    if (pct === 100 && prevPct.current < 100 && guests.length > 0) {
+      setConfetti(true);
+      var timer = setTimeout(function(){ setConfetti(false); }, 3500);
+      prevPct.current = pct;
+      return function(){ clearTimeout(timer); };
+    }
+    prevPct.current = pct;
+  }, [pct, guests.length]);
   var barColor = pct === 100 ? C.green : pct > 50 ? C.gold : C.red;
   var nextNum  = tables.length + 1;
 
@@ -107,6 +121,37 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   function updateTables(newTables)   { onUpdate({ ...ev, tables: newTables }); }
   function updateRoomShape(shape)    { onUpdate({ ...ev, roomShape: shape }); }
   var plan = planSize(ev);
+  var obstacles = ev.obstacles || [];
+  function updateObstacles(list) { onUpdate({ ...ev, obstacles: list }); }
+  function addObstacle(type) {
+    // Posé dans le premier espace libre en partant du centre (sans recouvrir tables ni obstacles)
+    var ty = OBSTACLE_TYPES.find(function(t){ return t.id === type; }) || OBSTACLE_TYPES[0];
+    function boxOf(o) { var t2 = OBSTACLE_TYPES.find(function(t){ return t.id === o.type; }) || ty; var sc = o.scale || 1; return { x:o.x, y:o.y, w:t2.w*sc, h:t2.h*sc }; }
+    var boxes = obstacles.map(boxOf).concat(tables.map(function(t){ return { x:t.x, y:t.y, w:130, h:130 }; }));
+    function free(x, y) {
+      if (x - ty.w/2 < 15 || y - ty.h/2 < 15 || x + ty.w/2 > plan.W - 15 || y + ty.h/2 > plan.H - 15) return false;
+      return !boxes.some(function(b){ return Math.abs(b.x - x) < (b.w + ty.w)/2 + 12 && Math.abs(b.y - y) < (b.h + ty.h)/2 + 12; });
+    }
+    var spot = { x: Math.round(plan.W/2), y: Math.round(plan.H/2) };
+    search:
+    for (var r = 0; r <= Math.max(plan.W, plan.H); r += 30) {
+      for (var a = 0; a < 360; a += (r === 0 ? 360 : Math.max(10, 900 / r))) {
+        var x = Math.round(plan.W/2 + r * Math.cos(a * Math.PI / 180)), y = Math.round(plan.H/2 + r * Math.sin(a * Math.PI / 180));
+        if (free(x, y)) { spot = { x: x, y: y }; break search; }
+      }
+    }
+    var o = { id: uid(), type: type, x: spot.x, y: spot.y, scale: 1, rot: 0 };
+    updateObstacles(obstacles.concat([o]));
+    setSelectedObstacle(o.id);
+  }
+  function changeObstacle(patch) {
+    updateObstacles(obstacles.map(function(o){ return o.id === selectedObstacle ? { ...o, ...patch(o) } : o; }));
+  }
+  function deleteObstacle() {
+    updateObstacles(obstacles.filter(function(o){ return o.id !== selectedObstacle; }));
+    setSelectedObstacle(null);
+  }
+  var selObs = obstacles.find(function(o){ return o.id === selectedObstacle; });
   function updatePlanSize(id) {
     var sz = PLAN_SIZES.find(function(p){ return p.id === id; });
     if (!sz) return;
@@ -118,6 +163,15 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
 
   return (
     <div style={{ display:"flex", flexDirection:"column", height:"100%" }}>
+      {confetti && (
+        <div aria-live="polite" style={{ position:"fixed", inset:0, pointerEvents:"none", zIndex:9999, overflow:"hidden" }}>
+          {Array.from({ length: 70 }).map(function(_, i) {
+            var colors = ["#C9973A","#F0C97A","#E8845A","#27AE60","#8B7EC8","#5DADE2","#D35FA0"];
+            return <span key={i} className="tm-confetti" style={{ left: ((i * 37) % 100) + "%", background: colors[i % colors.length], animationDelay: ((i % 10) * 0.08) + "s", animationDuration: (2.2 + (i % 5) * 0.25) + "s", transform: "rotate(" + (i * 23) + "deg)" }}/>;
+          })}
+          <div className="tm-confetti-msg">{tr("🎉 Tout le monde est placé !")}</div>
+        </div>
+      )}
 
       {/* ── Barre stats + actions ─────────────────────────────── */}
       <div style={{ display:"flex", alignItems:"center", gap:10, padding:"12px 24px", background:"rgba(0,0,0,0.2)", borderBottom:"1px solid rgba(201,151,58,0.08)", flexWrap:"wrap" }}>
@@ -208,6 +262,32 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {subTab === "floor" && (
           <div style={{ padding:"20px 24px", display:"flex", gap:16 }}>
             {/* Plan */}
+            <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", gap:10 }}>
+            {/* Palette d'obstacles et repères */}
+            <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:6 }}>
+              <span style={{ fontSize:12, fontWeight:700, color:"rgba(var(--tm-ink),0.66)", marginRight:4 }}>{tr("Ajouter au plan :")}</span>
+              {OBSTACLE_TYPES.map(function(o){
+                return (
+                  <button key={o.id} onClick={function(){ addObstacle(o.id); }} title={tr(o.label)}
+                    style={{ padding:"5px 10px", borderRadius:99, border:"1px solid " + o.color + "66", background: o.color + "1a", color:"var(--tm-strong)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit", display:"flex", alignItems:"center", gap:5 }}>
+                    <span>{o.icon}</span>{tr(o.label)}
+                  </button>
+                );
+              })}
+              {selObs && (
+                <div style={{ display:"flex", alignItems:"center", gap:4, marginLeft:"auto", padding:"3px 6px", borderRadius:10, border:"1px solid rgba(201,151,58,0.35)", background:"rgba(201,151,58,0.08)" }}>
+                  <span style={{ fontSize:12, color:"var(--tm-gold-text)", fontWeight:700, marginRight:4 }}>{tr("Élément sélectionné")}</span>
+                  {[
+                    { t:"−", title:tr("Plus petit"),  fn:function(){ changeObstacle(function(o){ return { scale: Math.max(0.4, +((o.scale||1) - 0.2).toFixed(1)) }; }); } },
+                    { t:"+", title:tr("Plus grand"),  fn:function(){ changeObstacle(function(o){ return { scale: Math.min(3, +((o.scale||1) + 0.2).toFixed(1)) }; }); } },
+                    { t:"⟳", title:tr("Pivoter"),     fn:function(){ changeObstacle(function(o){ return { rot: ((o.rot||0) + 45) % 360 }; }); } },
+                    { t:"🗑", title:tr("Supprimer"),   fn:deleteObstacle },
+                  ].map(function(b){
+                    return <button key={b.t} onClick={b.fn} title={b.title} aria-label={b.title} style={{ width:30, height:28, borderRadius:7, border:"1px solid rgba(var(--tm-ink),0.15)", background:"var(--tm-surface)", color:"var(--tm-strong)", cursor:"pointer", fontSize:14, fontFamily:"inherit" }}>{b.t}</button>;
+                  })}
+                </div>
+              )}
+            </div>
             <div style={{ flex:1, minWidth:0, position:"relative", overflow:"hidden" }}
               onWheel={function(e) {
                 if (!e.ctrlKey && !e.metaKey) return;
@@ -232,8 +312,12 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 onTableClick={onTableClick}
                 conflictTableIds={conflictTableIds}
                 showNames={showNames}
+                onUpdateObstacles={updateObstacles}
+                selectedObstacle={selectedObstacle}
+                onSelectObstacle={setSelectedObstacle}
               />
               </div>
+            </div>
             </div>
 
             {/* Panneau invités non placés */}
