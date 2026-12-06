@@ -11,6 +11,7 @@ import EventEditor from "./components/EventEditor/EventEditor";
 import LoginScreen from "./components/LoginScreen";
 import { useI18n } from "./i18n";
 import GuestJoinPage from "./components/GuestJoinPage";
+import BookingPage from "./components/BookingPage";
 
 const SUPERADMIN_EMAIL = "rousseau.damien.91@gmail.com";
 
@@ -37,6 +38,7 @@ export default function App() {
   var _path = typeof window !== "undefined" ? window.location.pathname : "";
   var _joinMatch = _path.match(/^\/join\/(.+)$/);
   var _joinEventId = _joinMatch ? _joinMatch[1] : null;
+  var _resaMatch = _path.match(/^\/resa\/([^/]+)(?:\/([^/]+))?\/?$/);
 
   // ── Auth Firebase ──
   useEffect(() => {
@@ -160,6 +162,7 @@ export default function App() {
   const selectedEvent = events.find(e => e.id === selectedEventId) || null;
 
   // ── Route publique invité ──
+  if (_resaMatch) return <BookingPage bookingKey={_resaMatch[1]} entryId={_resaMatch[2] || null} />;
   if (_joinEventId) return (
     <GuestJoinPage eventId={_joinEventId} />
   );

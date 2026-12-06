@@ -10,6 +10,7 @@ import HintSystem    from "./HintSystem";
 import TablePopover  from "./TablePopover";
 import TabPlan       from "./tabs/TabPlan";
 import TabGuests     from "./tabs/TabGuests";
+import TabResa       from "./tabs/TabResa";
 import TabBudget     from "./tabs/TabBudget";
 import TabSettings   from "./tabs/TabSettings";
 import TabMenu       from "./tabs/TabMenu";
@@ -122,6 +123,7 @@ export default function EventEditor({ ev, onUpdate, onBack, user, guestMode }) {
       {activeTab === "guests" && (
         <TabGuests ev={ev} onUpdate={handleUpdate} showAddGuest={showAddGuest} setShowAddGuest={setShowAddGuest} t={t} />
       )}
+      {activeTab === "resa"     && <TabResa     ev={ev} onUpdate={handleUpdate} user={user} guestMode={guestMode} />}
       {activeTab === "budget"   && <TabBudget   ev={ev} onUpdate={handleUpdate} t={t} />}
       {activeTab === "menu"     && <TabMenu     ev={ev} onUpdate={handleUpdate} t={t} />}
       {activeTab === "todo"     && <TabTodo     ev={ev} onUpdate={handleUpdate} t={t} />}

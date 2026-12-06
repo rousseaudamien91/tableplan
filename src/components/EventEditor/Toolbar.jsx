@@ -5,6 +5,7 @@ import { tr } from "../../i18n";
 const TABS = [
   { id:"plan",     icon:"🗺️" },
   { id:"guests",   icon:"👥" },
+  { id:"resa",     icon:"🎟️" },
   { id:"budget",   icon:"💰" },
   { id:"settings", icon:"⚙️" },
 ];
@@ -13,6 +14,7 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
   var labels = {
     plan:     t && t.tabPlan     || tr("Plan"),
     guests:   t && t.tabGuests   || tr("Invités"),
+    resa:     tr("Réservations"),
     menu:     t && t.tabMenu     || tr("Menu"),
     budget:   t && t.tabBudget   || tr("Budget"),
     todo:     t && t.tabTodo     || tr("Checklist"),

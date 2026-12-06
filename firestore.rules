@@ -83,6 +83,52 @@ service cloud.firestore {
       allow update, delete: if isAdmin();
     }
 
+    // ── Réservations en ligne ──
+    // Fiche publique d'un événement : titre, textes, plan SANS aucun nom, compteur de places.
+    match /bookingEvents/{bk} {
+      function bkPath() { return /databases/$(database)/documents/bookingEvents/$(bk); }
+      allow read: if true;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if
+        // l'organisateur modifie sa fiche
+        (signedIn() && resource.data.ownerId == request.auth.uid
+          && request.resource.data.ownerId == request.auth.uid)
+        // un participant ne peut qu'ajouter ses places au compteur, en créant sa réservation dans la même écriture
+        || (resource.data.open == true
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reserved', 'lastBooking'])
+          && request.resource.data.lastBooking is string
+          && !exists(/databases/$(database)/documents/bookingEvents/$(bk)/entries/$(request.resource.data.lastBooking))
+          && existsAfter(/databases/$(database)/documents/bookingEvents/$(bk)/entries/$(request.resource.data.lastBooking))
+          && request.resource.data.reserved == resource.data.get('reserved', 0)
+             + getAfter(/databases/$(database)/documents/bookingEvents/$(bk)/entries/$(request.resource.data.lastBooking)).data.places
+          && request.resource.data.reserved <= resource.data.capacity);
+
+      // Une réservation : on ne peut lire QUE la sienne (il faut connaître son identifiant, donné
+      // dans le lien privé du participant) ; seul l'organisateur peut lister toutes les réservations.
+      match /entries/{entryId} {
+        function parent() { return get(bkPath()).data; }
+        function isOwner() { return signedIn() && parent().ownerId == request.auth.uid; }
+        allow get: if true;
+        allow list: if isOwner();
+        allow update, delete: if isOwner();
+        allow create: if parent().open == true
+          && request.resource.data.keys().hasOnly(['firstName', 'lastName', 'phone', 'email', 'places', 'zone', 'companions', 'createdAt', 'seats'])
+          && request.resource.data.firstName is string && request.resource.data.firstName.size() > 0 && request.resource.data.firstName.size() <= 60
+          && request.resource.data.lastName is string && request.resource.data.lastName.size() > 0 && request.resource.data.lastName.size() <= 60
+          && request.resource.data.phone is string && request.resource.data.phone.size() >= 6 && request.resource.data.phone.size() <= 25
+          && request.resource.data.get('email', '') is string && request.resource.data.get('email', '').size() <= 120
+          && request.resource.data.zone is string && request.resource.data.zone.size() <= 80
+          && request.resource.data.places is int
+          && request.resource.data.places >= 1 && request.resource.data.places <= parent().get('maxPer', 12)
+          && request.resource.data.companions is list && request.resource.data.companions.size() <= 30
+          && request.resource.data.seats == []
+          && request.resource.data.createdAt == request.time
+          // le compteur public est mis à jour dans la même écriture
+          && getAfter(bkPath()).data.lastBooking == entryId;
+      }
+    }
+
     // Tout le reste est fermé.
     match /{document=**} {
       allow read, write: if false;
