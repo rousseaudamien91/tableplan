@@ -8,9 +8,9 @@ const C = {
   gold:    "#C9973A",
   gold2:   "#F0C97A",
   dark:    "#0d0d14",
-  card:    "rgba(255,255,255,0.04)",
+  card:    "rgba(var(--tm-ink),0.04)",
   border:  "rgba(201,151,58,0.2)",
-  muted:   "rgba(255,255,255,0.45)",
+  muted:   "rgba(var(--tm-ink),0.45)",
 };
 
 function StarRating({ score }) {
@@ -20,7 +20,7 @@ function StarRating({ score }) {
     <div style={{ display:"flex", gap:3 }}>
       {[1,2,3,4,5].map(function(i) {
         return (
-          <span key={i} style={{ fontSize:14, color: i<=stars ? C.gold : "rgba(255,255,255,0.15)" }}>★</span>
+          <span key={i} style={{ fontSize:14, color: i<=stars ? C.gold : "rgba(var(--tm-ink),0.15)" }}>★</span>
         );
       })}
     </div>
@@ -58,10 +58,10 @@ function ReviewCard({ review }) {
           {initials}
         </div>
         <div style={{ flex:1 }}>
-          <div style={{ fontWeight:700, fontSize:14, color:"#ffffff" }}>
+          <div style={{ fontWeight:700, fontSize:14, color:"var(--tm-strong)" }}>
             {review.userName || tr("Utilisateur")}
           </div>
-          <div style={{ fontSize:11, color: C.muted, marginTop:2 }}>
+          <div style={{ fontSize:12.5, color: C.muted, marginTop:2 }}>
             {date}
           </div>
         </div>
@@ -81,7 +81,7 @@ function ReviewCard({ review }) {
 
       {review.comment && (
         <p style={{
-          fontSize:14, color:"rgba(255,255,255,0.7)",
+          fontSize:14, color:"rgba(var(--tm-ink),0.7)",
           lineHeight:1.65, marginTop:12, marginBottom:0,
           fontStyle:"italic",
         }}>
@@ -102,10 +102,10 @@ function EmptyState({ t }) {
       background: "rgba(201,151,58,0.03)",
     }}>
       <div style={{ fontSize:40, marginBottom:16 }}>⭐</div>
-      <div style={{ fontWeight:700, fontSize:16, color:"rgba(255,255,255,0.6)", marginBottom:8 }}>
+      <div style={{ fontWeight:700, fontSize:16, color:"rgba(var(--tm-ink),0.8)", marginBottom:8 }}>
         {t && t.reviewsEmptyTitle || tr("Aucun avis pour le moment")}
       </div>
-      <div style={{ fontSize:13, color:"rgba(255,255,255,0.35)" }}>
+      <div style={{ fontSize:13, color:"rgba(var(--tm-ink),0.62)" }}>
         {t && t.reviewsEmptySubtitle || tr("Les premiers avis apparaîtront bientôt.")}
       </div>
     </div>
@@ -147,9 +147,9 @@ var ReviewsSection = function(props) {
   return (
     <section style={{
       padding: "80px 24px",
-      borderTop: "1px solid rgba(255,255,255,0.05)",
-      borderBottom: "1px solid rgba(255,255,255,0.05)",
-      background: "rgba(255,255,255,0.02)",
+      borderTop: "1px solid rgba(var(--tm-ink),0.05)",
+      borderBottom: "1px solid rgba(var(--tm-ink),0.05)",
+      background: "rgba(var(--tm-ink),0.02)",
     }}>
       <div style={{ maxWidth:860, margin:"0 auto" }}>
 
@@ -177,7 +177,7 @@ var ReviewsSection = function(props) {
           }}>
             <div style={{ textAlign:"center" }}>
               <div style={{ fontSize:36, fontWeight:800, color: C.gold }}>{stats.avg}</div>
-              <div style={{ fontSize:11, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
+              <div style={{ fontSize:12.5, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
                 {t && t.reviewsAvg || tr("Note moyenne")} / 10
               </div>
             </div>
@@ -186,14 +186,14 @@ var ReviewsSection = function(props) {
               <div style={{ fontSize:36, fontWeight:800, color: stats.nps >= 50 ? "#27AE60" : C.gold }}>
                 {stats.nps > 0 ? "+" : ""}{stats.nps}
               </div>
-              <div style={{ fontSize:11, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
+              <div style={{ fontSize:12.5, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
                 {t && t.reviewsNps || tr("Score NPS")}
               </div>
             </div>
             <div style={{ width:1, background: C.border }}/>
             <div style={{ textAlign:"center" }}>
-              <div style={{ fontSize:36, fontWeight:800, color:"#ffffff" }}>{stats.count}</div>
-              <div style={{ fontSize:11, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
+              <div style={{ fontSize:36, fontWeight:800, color:"var(--tm-strong)" }}>{stats.count}</div>
+              <div style={{ fontSize:12.5, color: C.muted, letterSpacing:2, textTransform:"uppercase", marginTop:4 }}>
                 {t && t.reviewsCount ? (typeof t.reviewsCount === "function" ? t.reviewsCount(stats.count) : t.reviewsCount) : "avis"}
               </div>
             </div>

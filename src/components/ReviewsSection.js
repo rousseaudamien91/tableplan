@@ -49,30 +49,30 @@ export function NPSWidget({ user, onClose }) {
   if (submitted) return (
     <div style={{
       position:"fixed", bottom:24, right:24, zIndex:1000,
-      background:"#18182a", border:"1px solid rgba(39,174,96,0.4)",
+      background:"var(--tm-surface2)", border:"1px solid rgba(39,174,96,0.4)",
       borderRadius:16, padding:"20px 24px", maxWidth:320, boxShadow:"0 8px 40px #00000066",
     }}>
       <div style={{ fontSize:24, marginBottom:8 }}>🙏</div>
       <div style={{ fontWeight:700, color:"#27AE60" }}>{tr("Merci pour votre avis !")}</div>
-      <div style={{ fontSize:13, color:"rgba(255,255,255,0.5)", marginTop:4 }}>{tr("Votre retour nous aide à améliorer TableMaître.")}</div>
+      <div style={{ fontSize:13, color:"rgba(var(--tm-ink),0.74)", marginTop:4 }}>{tr("Votre retour nous aide à améliorer TableMaître.")}</div>
     </div>
   );
 
   return (
     <div style={{
       position:"fixed", bottom:24, right:24, zIndex:1000,
-      background:"#18182a", border:"1px solid rgba(201,151,58,0.2)",
+      background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.2)",
       borderRadius:16, padding:"24px", maxWidth:360, boxShadow:"0 8px 40px #00000066",
       fontFamily:"'Inter','Segoe UI',sans-serif",
     }}>
       <div style={{ display:"flex", alignItems:"start", justifyContent:"space-between", marginBottom:16 }}>
         <div>
-          <div style={{ fontWeight:700, fontSize:15, color:"#ffffff" }}>{tr("Votre avis compte")}</div>
-          <div style={{ fontSize:12, color:"rgba(255,255,255,0.45)", marginTop:2 }}>
+          <div style={{ fontWeight:700, fontSize:15, color:"var(--tm-strong)" }}>{tr("Votre avis compte")}</div>
+          <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.7)", marginTop:2 }}>
             {tr("Recommanderiez-vous TableMaître ?")}
           </div>
         </div>
-        <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:18, padding:0, lineHeight:1 }}>✕</button>
+        <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(var(--tm-ink),0.58)", cursor:"pointer", fontSize:18, padding:0, lineHeight:1 }}>✕</button>
       </div>
 
       {/* Scores NPS 0-10 */}
@@ -82,8 +82,8 @@ export function NPSWidget({ user, onClose }) {
             width:32, height:32, borderRadius:8, border:"none", cursor:"pointer",
             background: score === i
               ? (i >= 9 ? "#27AE60" : i >= 7 ? "#C9973A" : "#e05252")
-              : "#13131e",
-            color: score === i ? "#ffffff" : "rgba(255,255,255,0.5)",
+              : "var(--tm-surface)",
+            color: score === i ? "#ffffff" : "rgba(var(--tm-ink),0.5)",
             fontSize:12, fontWeight:700, fontFamily:"inherit",
             transition:"all .15s",
           }}>{i}</button>
@@ -91,12 +91,12 @@ export function NPSWidget({ user, onClose }) {
       </div>
 
       {score !== null && (
-        <div style={{ fontSize:11, color: score >= 9 ? "#27AE60" : score >= 7 ? "#F0C97A" : "#e05252", marginBottom:12, fontWeight:600 }}>
+        <div style={{ fontSize:12.5, color: score >= 9 ? "#27AE60" : score >= 7 ? "var(--tm-gold-text)" : "#e05252", marginBottom:12, fontWeight:600 }}>
           {labelFor(score)} {score >= 9 ? "😊" : score >= 7 ? "🙂" : "😕"}
         </div>
       )}
 
-      <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", display:"flex", justifyContent:"space-between", marginBottom:12 }}>
+      <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", display:"flex", justifyContent:"space-between", marginBottom:12 }}>
         <span>0 = Pas du tout</span>
         <span>10 = Certainement</span>
       </div>
@@ -108,22 +108,22 @@ export function NPSWidget({ user, onClose }) {
         rows={3}
         style={{
           width:"100%", boxSizing:"border-box", padding:"10px 12px",
-          background:"#13131e", border:"1px solid rgba(255,255,255,0.08)",
-          borderRadius:8, color:"#ffffff", fontSize:12, fontFamily:"inherit",
+          background:"var(--tm-surface)", border:"1px solid rgba(var(--tm-ink),0.08)",
+          borderRadius:8, color:"var(--tm-strong)", fontSize:12, fontFamily:"inherit",
           resize:"vertical", outline:"none", marginBottom:12,
         }}
       />
 
       <button onClick={submit} disabled={score === null || loading} style={{
         width:"100%", padding:"10px", border:"none", borderRadius:8, cursor: score !== null ? "pointer" : "not-allowed",
-        background: score !== null ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(255,255,255,0.08)",
-        color: score !== null ? "#0d0d14" : "rgba(255,255,255,0.3)",
+        background: score !== null ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(var(--tm-ink),0.08)",
+        color: score !== null ? "#0d0d14" : "rgba(var(--tm-ink),0.58)",
         fontWeight:800, fontSize:13, fontFamily:"inherit",
       }}>
         {loading ? tr("Envoi...") : tr("Envoyer mon avis →")}
       </button>
 
-      <div style={{ fontSize:10, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:8 }}>
+      <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.5)", textAlign:"center", marginTop:8 }}>
         {tr("Votre avis est anonymisé et soumis à modération avant publication")}
       </div>
     </div>
@@ -178,10 +178,10 @@ export function ReviewsSection() {
     <section style={{ padding:"48px 24px", textAlign:"center" }}>
       <div style={{ maxWidth:600, margin:"0 auto" }}>
         <div style={{ fontSize:32, marginBottom:12 }}>💬</div>
-        <h2 style={{ fontSize:22, fontWeight:800, color:"#ffffff", margin:"0 0 8px", fontFamily:"Georgia,serif" }}>
+        <h2 style={{ fontSize:22, fontWeight:800, color:"var(--tm-strong)", margin:"0 0 8px", fontFamily:"Georgia,serif" }}>
           {tr("Soyez les premiers à donner votre avis")}
         </h2>
-        <p style={{ fontSize:14, color:"rgba(255,255,255,0.4)", margin:0 }}>
+        <p style={{ fontSize:14, color:"rgba(var(--tm-ink),0.66)", margin:0 }}>
           {tr("Après votre inscription, vous pourrez noter TableMaître et partager votre expérience.")}
         </p>
       </div>
@@ -189,24 +189,24 @@ export function ReviewsSection() {
   );
 
   return (
-    <section style={{ padding:"64px 24px", borderTop:"1px solid rgba(255,255,255,0.05)" }}>
+    <section style={{ padding:"64px 24px", borderTop:"1px solid rgba(var(--tm-ink),0.05)" }}>
       <div style={{ maxWidth:1000, margin:"0 auto" }}>
 
         {/* Header + stats NPS */}
         <div style={{ textAlign:"center", marginBottom:40 }}>
-          <h2 style={{ fontSize:26, fontWeight:800, margin:"0 0 8px", color:"#ffffff", fontFamily:"Georgia,serif" }}>
+          <h2 style={{ fontSize:26, fontWeight:800, margin:"0 0 8px", color:"var(--tm-strong)", fontFamily:"Georgia,serif" }}>
             {tr("Ce que disent nos utilisateurs")}
           </h2>
-          <p style={{ fontSize:13, color:"rgba(255,255,255,0.35)", margin:"0 0 24px" }}>
+          <p style={{ fontSize:13, color:"rgba(var(--tm-ink),0.62)", margin:"0 0 24px" }}>
             {reviews.length} avis vérifiés · Modérés manuellement
           </p>
 
           {/* KPIs NPS */}
-          <div style={{ display:"inline-flex", gap:32, padding:"16px 32px", background:"#18182a", border:"1px solid rgba(201,151,58,0.15)", borderRadius:14 }}>
+          <div style={{ display:"inline-flex", gap:32, padding:"16px 32px", background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:14 }}>
             {avgScore && (
               <div style={{ textAlign:"center" }}>
                 <div style={{ fontSize:28, fontWeight:800, color:C.gold }}>{avgScore}<span style={{ fontSize:14 }}>/10</span></div>
-                <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:2 }}>{tr("Note moyenne")}</div>
+                <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", marginTop:2 }}>{tr("Note moyenne")}</div>
               </div>
             )}
             {nps !== null && (
@@ -214,14 +214,14 @@ export function ReviewsSection() {
                 <div style={{ fontSize:28, fontWeight:800, color: nps >= 50 ? "#27AE60" : nps >= 0 ? "#C9973A" : "#e05252" }}>
                   {nps >= 0 ? "+" : ""}{nps}
                 </div>
-                <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:2 }}>{tr("Score NPS")}</div>
+                <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", marginTop:2 }}>{tr("Score NPS")}</div>
               </div>
             )}
             <div style={{ textAlign:"center" }}>
               <div style={{ fontSize:28, fontWeight:800, color:"#27AE60" }}>
                 {Math.round(promoters / reviews.length * 100)}%
               </div>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", marginTop:2 }}>{tr("Recommandent")}</div>
+              <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", marginTop:2 }}>{tr("Recommandent")}</div>
             </div>
           </div>
         </div>
@@ -231,7 +231,7 @@ export function ReviewsSection() {
           {reviews.map(function(r) {
             return (
               <div key={r.id} style={{
-                background:"#18182a", border:"1px solid rgba(255,255,255,0.06)",
+                background:"var(--tm-surface2)", border:"1px solid rgba(var(--tm-ink),0.06)",
                 borderRadius:14, padding:"20px",
               }}>
                 {/* Score */}
@@ -243,23 +243,23 @@ export function ReviewsSection() {
                     color: scoreColor(r.score), fontWeight:800, fontSize:16,
                   }}>{r.score}</div>
                   <div>
-                    <div style={{ fontSize:13, fontWeight:700, color:"#ffffff" }}>{r.userName || tr("Utilisateur")}</div>
-                    <div style={{ fontSize:11, color: scoreColor(r.score) }}>{scoreLabel(r.score)}</div>
+                    <div style={{ fontSize:13, fontWeight:700, color:"var(--tm-strong)" }}>{r.userName || tr("Utilisateur")}</div>
+                    <div style={{ fontSize:12.5, color: scoreColor(r.score) }}>{scoreLabel(r.score)}</div>
                   </div>
                   <div style={{ flex:1 }}/>
-                  <div style={{ fontSize:10, color:"rgba(255,255,255,0.25)" }}>
+                  <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.55)" }}>
                     {r.createdAt ? new Date(r.createdAt).toLocaleDateString('fr-FR') : ''}
                   </div>
                 </div>
 
                 {/* Commentaire */}
                 {r.comment && (
-                  <p style={{ fontSize:13, color:"rgba(255,255,255,0.6)", lineHeight:1.65, margin:0, fontStyle:"italic" }}>
+                  <p style={{ fontSize:13, color:"rgba(var(--tm-ink),0.8)", lineHeight:1.65, margin:0, fontStyle:"italic" }}>
                     "{r.comment}"
                   </p>
                 )}
                 {!r.comment && (
-                  <p style={{ fontSize:12, color:"rgba(255,255,255,0.25)", margin:0, fontStyle:"italic" }}>
+                  <p style={{ fontSize:12, color:"rgba(var(--tm-ink),0.55)", margin:0, fontStyle:"italic" }}>
                     {tr("Note attribuée sans commentaire")}
                   </p>
                 )}

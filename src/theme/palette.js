@@ -1,13 +1,13 @@
 /* eslint-disable */
 
 export const C = {
-  dark: "#120C08",
-  mid: "#2A1A0E",
-  card: "#1E1208",
+  dark: "var(--tm-dark)",
+  mid: "var(--tm-mid)",
+  card: "var(--tm-card)",
   gold: "#C9973A",
   gold2: "#E8C46A",
-  cream: "#F5EAD4",
-  light: "#EDD9A3",
+  cream: "var(--tm-cream)",
+  light: "var(--tm-light)",
   muted: "#8A7355",
   red: "#C0392B",
   green: "#27AE60",

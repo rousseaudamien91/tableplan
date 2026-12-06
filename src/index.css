@@ -1,2 +1,50 @@
 *, *::before, *::after { box-sizing: border-box; }
-body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+body { margin: 0; padding: 0; -webkit-font-smoothing: antialiased; background: var(--tm-bg); color: var(--tm-strong); }
+
+/* Thème sombre (par défaut) */
+:root {
+  --tm-ink: 255,255,255;        /* textes et filets translucides : rgba(var(--tm-ink), a) */
+  --tm-bg: #0d0d14;
+  --tm-surface: #13131e;
+  --tm-surface2: #18182a;
+  --tm-plan: #0a0604;
+  --tm-strong: #ffffff;
+  --tm-gold: #C9973A;
+  --tm-gold-text: #F0C97A;
+  --tm-scheme: dark;
+  --tm-dark: #120C08;
+  --tm-dark-rgb: 18,12,8;
+  --tm-mid: #2A1A0E;
+  --tm-card: #1E1208;
+  --tm-cream: #F5EAD4;
+  --tm-light: #EDD9A3;
+  --tm-seat-free: rgba(255,255,255,0.16);
+  --tm-seat-text: #0d0d14;
+  color-scheme: dark;
+}
+
+/* Thème clair « ivoire et or » */
+:root[data-theme="light"] {
+  --tm-ink: 52,38,22;
+  --tm-bg: #f6efe2;
+  --tm-surface: #fffaf2;
+  --tm-surface2: #fdf5e8;
+  --tm-plan: #fbf6ec;
+  --tm-strong: #2a1f12;
+  --tm-gold: #8f6618;
+  --tm-gold-text: #7d5812;
+  --tm-scheme: light;
+  --tm-dark: #f3eadb;
+  --tm-dark-rgb: 243,234,219;
+  --tm-mid: #efe3cf;
+  --tm-card: #fffaf2;
+  --tm-cream: #2a1f12;
+  --tm-light: #6b4e14;
+  --tm-seat-free: rgba(52,38,22,0.12);
+  --tm-seat-text: #ffffff;
+  color-scheme: light;
+}
+
+/* Pastilles de place : apparition douce */
+@keyframes tm-seat-pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.tm-seat-taken { animation: tm-seat-pop .35s ease-out; transform-box: fill-box; transform-origin: center; }

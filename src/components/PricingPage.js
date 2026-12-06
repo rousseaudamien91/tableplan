@@ -26,7 +26,7 @@ const TIERS = [
     id: "medium",
     label: tr("Essentiel"),
     price: 20,
-    color: "#C9973A",
+    color: "var(--tm-gold)",
     icon: "⭐",
     range: "De 11 à 50 invités",
     popular: true,
@@ -125,8 +125,8 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
         {onClose && (
           <button onClick={onClose} style={{
             position:"fixed", top:24, right:24,
-            background:"rgba(255,255,255,0.08)", border:"1px solid rgba(255,255,255,0.12)",
-            color:"rgba(255,255,255,0.5)", fontSize:18, cursor:"pointer",
+            background:"rgba(var(--tm-ink),0.08)", border:"1px solid rgba(var(--tm-ink),0.12)",
+            color:"rgba(var(--tm-ink),0.74)", fontSize:18, cursor:"pointer",
             width:36, height:36, borderRadius:"50%", display:"flex",
             alignItems:"center", justifyContent:"center",
           }}>✕</button>
@@ -134,15 +134,15 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
 
         {/* Header */}
         <div style={{ textAlign:"center", marginBottom:40 }}>
-          <div style={{ fontSize:11, color:C.gold, letterSpacing:3, textTransform:"uppercase", marginBottom:10, fontWeight:700 }}>
+          <div style={{ fontSize:12.5, color:C.gold, letterSpacing:3, textTransform:"uppercase", marginBottom:10, fontWeight:700 }}>
             {tr("TARIFICATION PAR ÉVÉNEMENT")}
           </div>
-          <h1 style={{ fontSize:32, fontWeight:800, margin:"0 0 10px", color:"#ffffff", fontFamily:"Georgia,serif" }}>
+          <h1 style={{ fontSize:32, fontWeight:800, margin:"0 0 10px", color:"var(--tm-strong)", fontFamily:"Georgia,serif" }}>
             {eventName ? `Activer "${eventName}"` : tr("Choisissez votre formule")}
           </h1>
           {guestCount !== undefined && (
-            <p style={{ color:"rgba(255,255,255,0.5)", fontSize:14, margin:0 }}>
-              Votre événement : <strong style={{color:"#ffffff"}}>{guestCount} invité{guestCount>1?"s":""}</strong>
+            <p style={{ color:"rgba(var(--tm-ink),0.74)", fontSize:14, margin:0 }}>
+              Votre événement : <strong style={{color:"var(--tm-strong)"}}>{guestCount} invité{guestCount>1?"s":""}</strong>
               {" → "}
               <strong style={{color:TIERS.find(t=>t.id===recommended)?.color}}>
                 {TIERS.find(t=>t.id===recommended)?.label} recommandé
@@ -165,7 +165,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                 onMouseEnter={() => setHovered(tier.id)}
                 onMouseLeave={() => setHovered(null)}
                 style={{
-                  background: isRec ? "#18182a" : "#13131e",
+                  background: isRec ? "var(--tm-surface2)" : "var(--tm-surface)",
                   border: isRec ? `2px solid ${tier.color}` : "1px solid rgba(255,255,255,0.07)",
                   borderRadius: 18,
                   padding: "28px 24px",
@@ -179,19 +179,19 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                   <div style={{
                     position:"absolute", top:-13, left:"50%", transform:"translateX(-50%)",
                     background:`linear-gradient(135deg,${tier.color},#F0C97A)`,
-                    color:"#0d0d14", fontSize:10, fontWeight:800,
+                    color:"#0d0d14", fontSize:12, fontWeight:800,
                     padding:"3px 14px", borderRadius:99, letterSpacing:1, whiteSpace:"nowrap",
                   }}>{tr("✓ RECOMMANDÉ")}</div>
                 )}
 
                 <div style={{ fontSize:32, marginBottom:10 }}>{tier.icon}</div>
                 <div style={{ fontSize:18, fontWeight:800, color:tier.color, marginBottom:4 }}>{tier.label}</div>
-                <div style={{ fontSize:13, color:"rgba(255,255,255,0.4)", marginBottom:16, fontStyle:"italic" }}>{tier.range}</div>
+                <div style={{ fontSize:13, color:"rgba(var(--tm-ink),0.66)", marginBottom:16, fontStyle:"italic" }}>{tier.range}</div>
 
                 {/* Prix */}
                 <div style={{ marginBottom:20 }}>
                   {discounted && (
-                    <div style={{ fontSize:14, color:"rgba(255,255,255,0.3)", textDecoration:"line-through", marginBottom:2 }}>
+                    <div style={{ fontSize:14, color:"rgba(var(--tm-ink),0.58)", textDecoration:"line-through", marginBottom:2 }}>
                       {tier.price}€
                     </div>
                   )}
@@ -199,10 +199,10 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                     {finalPrice === 0 ? tr("Gratuit") : finalPrice + "€"}
                   </span>
                   {finalPrice > 0 && (
-                    <span style={{ fontSize:12, color:"rgba(255,255,255,0.4)" }}>{tr("/ événement")}</span>
+                    <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.66)" }}>{tr("/ événement")}</span>
                   )}
                   {discounted && (
-                    <div style={{ fontSize:11, color:C.green, marginTop:2, fontWeight:700 }}>
+                    <div style={{ fontSize:12.5, color:C.green, marginTop:2, fontWeight:700 }}>
                       -{appliedVoucher.discount}{tr("% avec")}{" "}{appliedVoucher.code}
                     </div>
                   )}
@@ -211,7 +211,7 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
                 {/* Features */}
                 <div style={{ display:"flex", flexDirection:"column", gap:8, marginBottom:24 }}>
                   {tier.features.map(f => (
-                    <div key={f} style={{ display:"flex", gap:8, fontSize:12, color:"rgba(255,255,255,0.65)", alignItems:"flex-start" }}>
+                    <div key={f} style={{ display:"flex", gap:8, fontSize:12, color:"rgba(var(--tm-ink),0.65)", alignItems:"flex-start" }}>
                       <span style={{ color:tier.color, flexShrink:0, marginTop:1 }}>✓</span>
                       {f}
                     </div>
@@ -241,12 +241,12 @@ function PricingPage({ user, eventName, guestCount, onClose, onPlanSelected }) {
         </div>
 
         {/* Code promo : saisi dans le tableau de bord (bouton « Code promo »), vérifié côté serveur */}
-        <div style={{ background:"#18182a", border:"1px solid rgba(201,151,58,0.2)", borderRadius:14, padding:"14px 20px", marginBottom:16, fontSize:13, color:"rgba(255,255,255,0.6)" }}>
+        <div style={{ background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:14, padding:"14px 20px", marginBottom:16, fontSize:13, color:"rgba(var(--tm-ink),0.8)" }}>
           {tr("🎟️ Vous avez un code promo ? Fermez cette fenêtre et utilisez le bouton « Code promo » en haut du tableau de bord.")}
         </div>
 
         {/* Footer */}
-        <div style={{ textAlign:"center", fontSize:12, color:"rgba(255,255,255,0.25)" }}>
+        <div style={{ textAlign:"center", fontSize:12, color:"rgba(var(--tm-ink),0.55)" }}>
           {paypalEmail
             ? tr("🔒 Paiement sécurisé via PayPal · Vous serez redirigé sur PayPal.me")
             : "⚙️ Paiement en cours de configuration par l'administrateur"}

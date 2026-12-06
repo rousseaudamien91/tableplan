@@ -71,20 +71,20 @@ export default function EventEditor({ ev, onUpdate, onBack, user, guestMode }) {
 
   // ── Guard chargement ─────────────────────────────────────
   if (!ev) return (
-    <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ color:"rgba(255,255,255,0.3)", fontSize:14 }}>{tr("⏳ Chargement…")}</div>
+    <div style={{ minHeight:"100vh", background:"var(--tm-dark)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <div style={{ color:"rgba(var(--tm-ink),0.58)", fontSize:14 }}>{tr("⏳ Chargement…")}</div>
     </div>
   );
 
   return (
-    <div style={{ minHeight:"100vh", background:"#120C08", color:"#ffffff", fontFamily:"Georgia,serif", position:"relative" }}>
+    <div style={{ minHeight:"100vh", background:"var(--tm-dark)", color:"var(--tm-strong)", fontFamily:"Georgia,serif", position:"relative" }}>
 
       {/* Mode présentation plein écran */}
       {fullscreen && activeTab === "plan" && (
-        <div style={{ position:"fixed", inset:0, zIndex:6000, background:"#120C08", display:"flex", flexDirection:"column" }}>
-          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"8px 16px", background:"rgba(18,12,8,0.95)", borderBottom:"1px solid rgba(201,151,58,0.15)" }}>
-            <span style={{ color:"#F0C97A", fontWeight:800, fontSize:14 }}>🪑 {ev.name}{" "}{tr("— Mode présentation")}</span>
-            <button onClick={function(){ setFullscreen(false); }} style={{ padding:"5px 12px", border:"1px solid rgba(201,151,58,0.3)", borderRadius:8, background:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"Georgia,serif" }}>
+        <div style={{ position:"fixed", inset:0, zIndex:6000, background:"var(--tm-dark)", display:"flex", flexDirection:"column" }}>
+          <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", padding:"8px 16px", background:"rgba(var(--tm-dark-rgb),0.95)", borderBottom:"1px solid rgba(201,151,58,0.15)" }}>
+            <span style={{ color:"var(--tm-gold-text)", fontWeight:800, fontSize:14 }}>🪑 {ev.name}{" "}{tr("— Mode présentation")}</span>
+            <button onClick={function(){ setFullscreen(false); }} style={{ padding:"5px 12px", border:"1px solid rgba(201,151,58,0.3)", borderRadius:8, background:"none", color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:12, fontFamily:"Georgia,serif" }}>
               {tr("⊠ Quitter")}
             </button>
           </div>

@@ -80,7 +80,7 @@ const styles = {
     borderRadius: "8px",
     border: "none",
     background: "#222",
-    color: "#fff",
+    color: "var(--tm-strong)",
     cursor: "pointer"
   },
   thanks: {

@@ -22,7 +22,13 @@ export default function App() {
   const [view,            setView]            = useState("dashboard");
   const [selectedEventId, setSelectedEventId] = useState(null);
   const [guestMode,       setGuestMode]       = useState(false);
-  const [lightMode,       setLightMode]       = useState(false);
+  const [lightMode,       setLightMode]       = useState(() => { try { return localStorage.getItem("tableMaitreTheme") === "light"; } catch (e) { return false; } });
+
+  // Thème clair / sombre : variables CSS (src/index.css) sur <html data-theme>
+  useEffect(() => {
+    document.documentElement.dataset.theme = lightMode ? "light" : "dark";
+    try { localStorage.setItem("tableMaitreTheme", lightMode ? "light" : "dark"); } catch (e) {}
+  }, [lightMode]);
 
   const { t, lang, setLang } = useI18n();
 
@@ -160,8 +166,8 @@ export default function App() {
 
   // ── États ──
   if (fbUser === undefined) return (
-    <div style={{minHeight:"100vh",background:"#120C08",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>{tr("⏳ Chargement...")}</div>
+    <div style={{minHeight:"100vh",background:"var(--tm-dark)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div style={{color:"rgba(var(--tm-ink),0.58)",fontSize:14}}>{tr("⏳ Chargement...")}</div>
     </div>
   );
 
@@ -170,14 +176,14 @@ export default function App() {
   );
 
   if (!eventsLoaded && !guestMode) return (
-    <div style={{minHeight:"100vh",background:"#120C08",display:"flex",alignItems:"center",justifyContent:"center"}}>
-      <div style={{color:"rgba(255,255,255,0.3)",fontSize:14}}>{tr("⏳ Chargement des événements...")}</div>
+    <div style={{minHeight:"100vh",background:"var(--tm-dark)",display:"flex",alignItems:"center",justifyContent:"center"}}>
+      <div style={{color:"rgba(var(--tm-ink),0.58)",fontSize:14}}>{tr("⏳ Chargement des événements...")}</div>
     </div>
   );
 
   const bandeauErreur = saveError ? (
     <div role="alert" onClick={() => setSaveError("")} style={{position:"fixed",bottom:16,left:"50%",transform:"translateX(-50%)",zIndex:10000,
-      background:"#7f1d1d",color:"#fff",padding:"12px 18px",borderRadius:10,fontSize:14,maxWidth:"90vw",cursor:"pointer",boxShadow:"0 4px 20px rgba(0,0,0,.4)"}}>
+      background:"#7f1d1d",color:"var(--tm-strong)",padding:"12px 18px",borderRadius:10,fontSize:14,maxWidth:"90vw",cursor:"pointer",boxShadow:"0 4px 20px rgba(0,0,0,.4)"}}>
       ⚠️ {saveError} <span style={{opacity:.6,marginLeft:8}}>✕</span>
     </div>
   ) : null;

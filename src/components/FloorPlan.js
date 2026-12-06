@@ -100,7 +100,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
     <div>
       {/* Toolbar */}
       <div style={{ display:"flex", gap:8, marginBottom:12, flexWrap:"wrap", alignItems:"center" }}>
-        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12,letterSpacing:.5}}>{tr("FORME DE LA SALLE")}</span>
+        <span style={{color:"rgba(var(--tm-ink),0.7)",fontSize:12,letterSpacing:.5}}>{tr("FORME DE LA SALLE")}</span>
         <div style={{flex:1}}/>
         <Btn small variant={mode==="draw"?"primary":"ghost"} onClick={()=>{setMode(mode==="draw"?"view":"draw");setDrawing([])}}>
           {mode==="draw" ? tr("✏️ Annuler dessin") : tr("✏️ Dessiner")}
@@ -109,7 +109,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
           {mode==="edit" ? tr("✔ Terminer") : tr("⦿ Modifier points")}
         </Btn>
         <div style={{width:1,height:20,background:C.border}}/>
-        <span style={{color:"rgba(255,255,255,0.45)",fontSize:12}}>{tr("Présets :")}</span>
+        <span style={{color:"rgba(var(--tm-ink),0.7)",fontSize:12}}>{tr("Présets :")}</span>
         <Btn small variant="muted" onClick={presetRectangle}>{tr("▭ Rect")}</Btn>
         <Btn small variant="muted" onClick={presetL}>⌐ L</Btn>
         <Btn small variant="muted" onClick={presetU}>U</Btn>
@@ -132,7 +132,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
         ref={svgRef}
         viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
         style={{
-          width:"100%", display:"block", background:"#0a0604",
+          width:"100%", display:"block", background:"var(--tm-plan)",
           borderRadius:12, border:"1px solid rgba(201,151,58,0.15)",
           cursor: mode==="draw" ? "crosshair" : mode==="edit" ? "default" : "default",
         }}
@@ -165,7 +165,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
           <>
             <polyline points={polyPoints(drawing)} fill="none" stroke={C.gold} strokeWidth="2" strokeDasharray="6,3" strokeOpacity=".6"/>
             {drawing.map((p,i) => (
-              <circle key={i} cx={p.x} cy={p.y} r="5" fill={i===0?C.gold:C.gold2} stroke={C.dark} strokeWidth="1.5"/>
+              <circle key={i} cx={p.x} cy={p.y} r="5" fill={i===0?C.gold:C.gold2} style={{stroke:C.dark}} strokeWidth="1.5"/>
             ))}
           </>
         )}
@@ -174,7 +174,7 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
         {mode === "edit" && shape.map((p,i) => (
           <g key={i}>
             <circle cx={p.x} cy={p.y} r="12" fill="transparent" style={{cursor:"grab"}} onMouseDown={e=>handlePointMouseDown(e,i)}/>
-            <circle cx={p.x} cy={p.y} r="6" fill={C.gold} stroke={C.dark} strokeWidth="2" style={{cursor:"grab", pointerEvents:"none"}}/>
+            <circle cx={p.x} cy={p.y} r="6" fill={C.gold} strokeWidth="2" style={{stroke:C.dark, cursor:"grab", pointerEvents:"none"}}/>
           </g>
         ))}
 
@@ -193,6 +193,32 @@ function RoomShapeEditor({ shape, onChange, width, height }) {
 const TABLE_R = 44;
 const TABLE_RECT_W = 80;
 const TABLE_RECT_H = 44;
+
+// Places autour d'une table : cercle pour les rondes, deux rangées pour les rectangulaires
+function seatRadius(tbl) {
+  var cap = Math.max(1, tbl.capacity || 1);
+  if (tbl.shape === "rect") return Math.max(4, Math.min(8, (TABLE_RECT_W + 10) / Math.ceil(cap / 2) / 2 - 1));
+  var ring = 2 * Math.PI * (TABLE_R + 11);
+  return Math.max(3.5, Math.min(8, ring / cap / 2 - 1.2));
+}
+function seatPositions(tbl) {
+  var cap = Math.max(0, tbl.capacity || 0), pts = [];
+  if (tbl.shape === "rect") {
+    var top = Math.ceil(cap / 2), bottom = cap - top, w = TABLE_RECT_W + 10;
+    for (var i = 0; i < top; i++) pts.push({ x: tbl.x - w/2 + w * (i + 0.5) / top, y: tbl.y - TABLE_RECT_H/2 - 11 });
+    for (var j = 0; j < bottom; j++) pts.push({ x: tbl.x - w/2 + w * (j + 0.5) / bottom, y: tbl.y + TABLE_RECT_H/2 + 11 });
+    return pts;
+  }
+  for (var k = 0; k < cap; k++) {
+    var a = (k / cap) * 2 * Math.PI - Math.PI / 2;
+    pts.push({ x: tbl.x + (TABLE_R + 11) * Math.cos(a), y: tbl.y + (TABLE_R + 11) * Math.sin(a) });
+  }
+  return pts;
+}
+function initials(name) {
+  var parts = String(name || "?").trim().split(/\s+/);
+  return ((parts[0] || "")[0] || "").toUpperCase() + ((parts[1] || "")[0] || "").toUpperCase();
+}
 
 function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames }) {
   const { W: CANVAS_W, H: CANVAS_H } = planSize(ev);
@@ -241,7 +267,7 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       role="img"
       aria-label={`Plan de table de l'événement. ${ev.tables.length} tables, ${ev.guests.filter(g=>g.tableId).length} invités placés sur ${ev.guests.length} au total.`}
       viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
-      style={{ width:"100%", display:"block", background:"#0a0604", borderRadius:12, border:"1px solid rgba(201,151,58,0.15)", cursor:"default", userSelect:"none" }}
+      style={{ width:"100%", display:"block", background:"var(--tm-plan)", borderRadius:12, border:"1px solid rgba(201,151,58,0.15)", cursor:"default", userSelect:"none" }}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
@@ -268,6 +294,8 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
         const col = isConflict ? "#e05252" : sel ? C.gold : full ? C.green : available ? "#4CAF50" : (tbl.color && tbl.color.trim() ? tbl.color : theme.color);
         const glowStyle = available ? { filter:"drop-shadow(0 0 8px #4CAF5066)" } : {};
         const diets = seated.filter(g => g.diet !== "standard");
+        const fillPct = tbl.capacity > 0 ? seated.length / tbl.capacity : 0;
+        const fillAlpha = fillPct === 0 ? "14" : fillPct >= 1 ? "40" : fillPct > 0.5 ? "30" : "22";
 
         return (
           <g key={tbl.id} style={{ cursor: "grab", ...glowStyle }} onMouseDown={e => handleMouseDown(e, tbl.id)} onClick={function(e) {
@@ -286,27 +314,27 @@ ${seated.length}/${tbl.capacity} places`}</title>
               <rect
                 x={tbl.x - TABLE_RECT_W/2} y={tbl.y - TABLE_RECT_H/2}
                 width={TABLE_RECT_W} height={TABLE_RECT_H}
-                rx="8" fill={col + "22"} stroke={col} strokeWidth={sel?3:1.5}
+                rx="8" fill={col + fillAlpha} stroke={col} strokeWidth={sel?3:1.5}
               />
             ) : (
-              <circle cx={tbl.x} cy={tbl.y} r={TABLE_R} fill={col + "22"} stroke={col} strokeWidth={sel?3:1.5}/>
+              <circle cx={tbl.x} cy={tbl.y} r={TABLE_R} fill={col + fillAlpha} stroke={col} strokeWidth={sel?3:1.5}/>
             )}
             {sel && <circle cx={tbl.x} cy={tbl.y} r={TABLE_R+8} fill="none" stroke={col} strokeWidth="1" strokeDasharray="4,3" opacity=".5"/>}
 
-            {/* Arc de remplissage */}
-            {(() => {
-              const pct = tbl.capacity > 0 ? seated.length / tbl.capacity : 0;
-              const r = TABLE_R + 6;
-              const circ = 2 * Math.PI * r;
-              const dash = pct * circ;
-              const fillCol = pct >= 1 ? C.green : pct > 0.7 ? "#E8845A" : col;
-              return tbl.shape !== "rect" && pct > 0 ? (
-                <circle cx={tbl.x} cy={tbl.y} r={r} fill="none" stroke={fillCol} strokeWidth="3"
-                  strokeDasharray={`${dash} ${circ - dash}`}
-                  strokeDashoffset={circ * 0.25}
-                  strokeLinecap="round" opacity=".7" style={{pointerEvents:"none"}}/>
-              ) : null;
-            })()}
+            {/* Chaises : une pastille par place (initiales si occupée) */}
+            {seatPositions(tbl).map(function(p, i) {
+              var g = seated[i];
+              var rr = seatRadius(tbl);
+              return g ? (
+                <g key={"s"+i} className="tm-seat-taken" style={{pointerEvents:"none"}}>
+                  <circle cx={p.x} cy={p.y} r={rr} fill={col} stroke={col} strokeWidth="1"/>
+                  {rr >= 6 && <text x={p.x} y={p.y + rr*0.38} textAnchor="middle" fontSize={rr*1.05} fontWeight="700" fontFamily="Arial,sans-serif" style={{fill:"var(--tm-seat-text)"}}>{initials(g.name)}</text>}
+                  <title>{g.name}</title>
+                </g>
+              ) : (
+                <circle key={"s"+i} cx={p.x} cy={p.y} r={rr} style={{fill:"var(--tm-seat-free)", stroke: col, strokeOpacity:.45, pointerEvents:"none"}} strokeWidth="1" strokeDasharray="2,2"/>
+              );
+            })}
             <text x={tbl.x} y={tbl.y-4} textAnchor="middle" fill={col} fontSize="15" fontWeight="700" fontFamily="Georgia,serif" style={{pointerEvents:"none"}}>{tbl.number}{isConflict?"⚠":""}</text>
             <text x={tbl.x} y={tbl.y+13} textAnchor="middle" fill={col} fontSize="10" fontFamily="Georgia,serif" opacity=".8" style={{pointerEvents:"none"}}>{seated.length}/{tbl.capacity}</text>
             {tbl.label && <text x={tbl.x} y={tbl.y+27} textAnchor="middle" fill={col} fontSize="9" fontFamily="Georgia,serif" opacity=".6" style={{pointerEvents:"none"}}>{tbl.label}</text>}
@@ -324,8 +352,8 @@ ${seated.length}/${tbl.capacity} places`}</title>
                 <text key={"n"+g.id}
                   x={tbl.x + (tbl.shape==="rect"?0:r2*0.7*Math.cos(angle))}
                   y={tbl.y + (tbl.shape==="rect"?(i-2)*12:r2*0.7*Math.sin(angle))}
-                  textAnchor="middle" fill="rgba(255,255,255,0.7)" fontSize="7"
-                  fontFamily="Georgia,serif" style={{pointerEvents:"none"}}>
+                  textAnchor="middle" style={{fill:"rgba(var(--tm-ink),0.8)", pointerEvents:"none"}} fontSize="7"
+                  fontFamily="Georgia,serif">
                   {g.name.split(" ")[0]}
                 </text>
               );
@@ -335,7 +363,7 @@ ${seated.length}/${tbl.capacity} places`}</title>
             {diets.slice(0,4).map((g,i) => {
               const d = dietInfo(g.diet);
               const a = (i/4)*2*Math.PI - Math.PI/2;
-              return <circle key={g.id} cx={tbl.x + (TABLE_R+10)*Math.cos(a)} cy={tbl.y + (TABLE_R+10)*Math.sin(a)} r="5" fill={d.color} stroke={C.dark} strokeWidth="1"/>;
+              return <circle key={g.id} cx={tbl.x + (TABLE_R+10)*Math.cos(a)} cy={tbl.y + (TABLE_R+10)*Math.sin(a)} r="5" fill={d.color} style={{stroke:C.dark}} strokeWidth="1"/>;
             })}
           {/* Édition inline du label */}
             {editingLabel === tbl.id && (
@@ -356,7 +384,7 @@ ${seated.length}/${tbl.capacity} places`}</title>
                   }}
                   autoFocus
                   placeholder={tr("Label...")}
-                  style={{ width:"100%", boxSizing:"border-box", padding:"3px 6px", background:"#18182a", border:"1px solid #C9973A", borderRadius:4, color:"#fff", fontSize:11, fontFamily:"Georgia,serif", outline:"none" }}
+                  style={{ width:"100%", boxSizing:"border-box", padding:"3px 6px", background:"var(--tm-surface2)", border:"1px solid #C9973A", borderRadius:4, color:"var(--tm-strong)", fontSize:12.5, fontFamily:"Georgia,serif", outline:"none" }}
                 />
               </foreignObject>
             )}

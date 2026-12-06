@@ -166,7 +166,7 @@ export default function AiAssistant({ ev, open, onClose }) {
       var parts = line.split(/\*\*([^*]+)\*\*/g);
       var rendered = parts.map(function(part, j) {
         return j % 2 === 1
-          ? <strong key={j} style={{color:"#F0C97A"}}>{part}</strong>
+          ? <strong key={j} style={{color:"var(--tm-gold-text)"}}>{part}</strong>
           : part;
       });
       return <div key={i} style={{minHeight:line ? "auto" : "8px"}}>{rendered}</div>;
@@ -179,24 +179,24 @@ export default function AiAssistant({ ev, open, onClose }) {
     <div style={{
       position:"fixed", bottom:24, right:24, zIndex:9998,
       width:380, height:560, maxHeight:"85vh",
-      background:"#18182a", border:"1px solid rgba(201,151,58,0.25)",
+      background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.25)",
       borderRadius:20, display:"flex", flexDirection:"column",
       boxShadow:"0 20px 60px rgba(0,0,0,0.7)", fontFamily:"Georgia,serif",
       animation:"slideUp .25s ease",
     }}>
 
       {/* Header */}
-      <div style={{ display:"flex", alignItems:"center", gap:10, padding:"14px 18px", borderBottom:"1px solid rgba(255,255,255,0.06)", flexShrink:0 }}>
+      <div style={{ display:"flex", alignItems:"center", gap:10, padding:"14px 18px", borderBottom:"1px solid rgba(var(--tm-ink),0.06)", flexShrink:0 }}>
         <div style={{ width:36, height:36, borderRadius:12, background:"linear-gradient(135deg,#C9973A,#F0C97A)", display:"flex", alignItems:"center", justifyContent:"center", fontSize:18, flexShrink:0 }}>
           🤖
         </div>
         <div style={{ flex:1 }}>
-          <div style={{ fontWeight:800, fontSize:13, color:"#fff" }}>{tr("Assistant IA")}</div>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)" }}>{tr("Optimisation de placement")}</div>
+          <div style={{ fontWeight:800, fontSize:13, color:"var(--tm-strong)" }}>{tr("Assistant IA")}</div>
+          <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.62)" }}>{tr("Optimisation de placement")}</div>
         </div>
         <div style={{ display:"flex", gap:4 }}>
-          <button onClick={clearChat} title={tr("Nouveau chat")} style={{ background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:6, color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>↺</button>
-          <button onClick={onClose} style={{ background:"none", border:"1px solid rgba(255,255,255,0.1)", borderRadius:6, color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>✕</button>
+          <button onClick={clearChat} title={tr("Nouveau chat")} style={{ background:"none", border:"1px solid rgba(var(--tm-ink),0.1)", borderRadius:6, color:"rgba(var(--tm-ink),0.66)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>↺</button>
+          <button onClick={onClose} style={{ background:"none", border:"1px solid rgba(var(--tm-ink),0.1)", borderRadius:6, color:"rgba(var(--tm-ink),0.66)", cursor:"pointer", fontSize:14, padding:"4px 8px" }}>✕</button>
         </div>
       </div>
 
@@ -208,8 +208,8 @@ export default function AiAssistant({ ev, open, onClose }) {
             <div key={i} style={{ display:"flex", justifyContent: isUser ? "flex-end" : "flex-start" }}>
               <div style={{
                 maxWidth:"85%", padding:"10px 14px", borderRadius: isUser ? "16px 16px 4px 16px" : "16px 16px 16px 4px",
-                background: isUser ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "#13131e",
-                color: isUser ? "#0d0d14" : "rgba(255,255,255,0.85)",
+                background: isUser ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "var(--tm-surface)",
+                color: isUser ? "#0d0d14" : "rgba(var(--tm-ink),0.85)",
                 fontSize:12, lineHeight:1.6,
                 border: isUser ? "none" : "1px solid rgba(255,255,255,0.06)",
               }}>
@@ -222,7 +222,7 @@ export default function AiAssistant({ ev, open, onClose }) {
         {/* Loading */}
         {loading && (
           <div style={{ display:"flex", justifyContent:"flex-start" }}>
-            <div style={{ background:"#13131e", border:"1px solid rgba(255,255,255,0.06)", borderRadius:"16px 16px 16px 4px", padding:"10px 14px", display:"flex", gap:4, alignItems:"center" }}>
+            <div style={{ background:"var(--tm-surface)", border:"1px solid rgba(var(--tm-ink),0.06)", borderRadius:"16px 16px 16px 4px", padding:"10px 14px", display:"flex", gap:4, alignItems:"center" }}>
               {[0,1,2].map(function(j) {
                 return <div key={j} style={{ width:6, height:6, borderRadius:"50%", background:"#C9973A", animation:"bounce 1.2s "+j*0.2+"s infinite" }}/>;
               })}
@@ -233,14 +233,14 @@ export default function AiAssistant({ ev, open, onClose }) {
         {/* Suggestions */}
         {showSugg && messages.length <= 1 && !loading && (
           <div style={{ marginTop:8 }}>
-            <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:8, textTransform:"uppercase", letterSpacing:1 }}>{tr("Suggestions")}</div>
+            <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.58)", marginBottom:8, textTransform:"uppercase", letterSpacing:1 }}>{tr("Suggestions")}</div>
             <div style={{ display:"flex", flexDirection:"column", gap:6 }}>
               {SUGGESTIONS.map(function(s, i) {
                 return (
                   <button key={i} onClick={function(){ sendMessage(s); }} style={{
                     background:"rgba(201,151,58,0.06)", border:"1px solid rgba(201,151,58,0.15)",
-                    borderRadius:10, padding:"8px 12px", color:"rgba(255,255,255,0.6)",
-                    cursor:"pointer", fontSize:11, fontFamily:"inherit", textAlign:"left",
+                    borderRadius:10, padding:"8px 12px", color:"rgba(var(--tm-ink),0.8)",
+                    cursor:"pointer", fontSize:12.5, fontFamily:"inherit", textAlign:"left",
                     transition:"all .15s",
                   }}>
                     {s}
@@ -255,7 +255,7 @@ export default function AiAssistant({ ev, open, onClose }) {
       </div>
 
       {/* Input */}
-      <div style={{ padding:"12px 14px", borderTop:"1px solid rgba(255,255,255,0.06)", flexShrink:0 }}>
+      <div style={{ padding:"12px 14px", borderTop:"1px solid rgba(var(--tm-ink),0.06)", flexShrink:0 }}>
         <div style={{ display:"flex", gap:8, alignItems:"flex-end" }}>
           <textarea
             ref={inputRef}
@@ -265,22 +265,22 @@ export default function AiAssistant({ ev, open, onClose }) {
             placeholder={tr("Posez une question sur votre événement…")}
             rows={1}
             style={{
-              flex:1, padding:"9px 12px", background:"#13131e",
+              flex:1, padding:"9px 12px", background:"var(--tm-surface)",
               border:"1px solid rgba(201,151,58,0.2)", borderRadius:10,
-              color:"#fff", fontSize:12, fontFamily:"inherit",
+              color:"var(--tm-strong)", fontSize:12, fontFamily:"inherit",
               outline:"none", resize:"none", lineHeight:1.5,
               maxHeight:80, overflowY:"auto",
             }}
           />
           <button onClick={function(){ sendMessage(); }} disabled={!input.trim() || loading} style={{
             width:36, height:36, borderRadius:10, border:"none", flexShrink:0,
-            background: input.trim() && !loading ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(255,255,255,0.08)",
-            color: input.trim() && !loading ? "#0d0d14" : "rgba(255,255,255,0.2)",
+            background: input.trim() && !loading ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(var(--tm-ink),0.08)",
+            color: input.trim() && !loading ? "#0d0d14" : "rgba(var(--tm-ink),0.5)",
             cursor: input.trim() && !loading ? "pointer" : "not-allowed",
             fontSize:16, display:"flex", alignItems:"center", justifyContent:"center",
           }}>➤</button>
         </div>
-        <div style={{ fontSize:9, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:6 }}>
+        <div style={{ fontSize:11, color:"rgba(var(--tm-ink),0.5)", textAlign:"center", marginTop:6 }}>
           {tr("Entrée pour envoyer · Shift+Entrée pour saut de ligne")}
         </div>
       </div>

@@ -68,8 +68,8 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
 
   // Guard : user peut être undefined pendant le chargement Firebase
   if (!user) return (
-    <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ color:"rgba(255,255,255,0.3)", fontSize:14 }}>{tr("⏳ Chargement...")}</div>
+    <div style={{ minHeight:"100vh", background:"var(--tm-dark)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <div style={{ color:"rgba(var(--tm-ink),0.58)", fontSize:14 }}>{tr("⏳ Chargement...")}</div>
     </div>
   );
 
@@ -106,25 +106,25 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
   return (
     <div style={{ minHeight:"100vh", background:`radial-gradient(ellipse at 20% 30%,#2a1a0e,${C.dark})`, fontFamily:"Georgia,serif", color:"#ffffff" }}>
       {/* Nav */}
-      <div style={{ background:"#18182a", borderBottom:"1px solid rgba(201,151,58,0.12)", padding:"0 32px", display:"flex", alignItems:"center", height:60, position:"sticky", top:0, zIndex:100 }}>
-        <span style={{ fontSize:20, color:"#C9973A", letterSpacing:1 }}>{tr("🪑 TableMaître")}</span>
+      <div style={{ background:"var(--tm-surface2)", borderBottom:"1px solid rgba(201,151,58,0.12)", padding:"0 32px", display:"flex", alignItems:"center", height:60, position:"sticky", top:0, zIndex:100 }}>
+        <span style={{ fontSize:20, color:"var(--tm-gold)", letterSpacing:1 }}>{tr("🪑 TableMaître")}</span>
         <div style={{flex:1}}/>
         <div style={{ display:"flex", alignItems:"center", gap:12 }}>
           {(user && user.photoURL) ? (
             <img src={user.photoURL} alt={user && user.name || ""} style={{ width:32,height:32,borderRadius:"50%",objectFit:"cover",border:`2px solid ${C.gold}44` }}/>
           ) : (
-            <div style={{ width:32,height:32,borderRadius:"50%",background:C.gold+"33",display:"flex",alignItems:"center",justifyContent:"center",color:"#C9973A",fontSize:13,fontWeight:700 }}>
+            <div style={{ width:32,height:32,borderRadius:"50%",background:C.gold+"33",display:"flex",alignItems:"center",justifyContent:"center",color:"var(--tm-gold)",fontSize:13,fontWeight:700 }}>
               {user && user.avatar || "?"}
             </div>
           )}
-          <span style={{ color:"rgba(255,255,255,0.45)", fontSize:13 }}>{user && user.name ? user.name.split(" ")[0] : ""}</span>
+          <span style={{ color:"rgba(var(--tm-ink),0.7)", fontSize:13 }}>{user && user.name ? user.name.split(" ")[0] : ""}</span>
           {/* Sélecteur de langue */}
           <div style={{ position:"relative" }}>
             <select
               value={lang}
               onChange={e => setLang(e.target.value)}
               aria-label={tr("Language / Langue")}
-              style={{ background:"#18182a", border:"1px solid rgba(201,151,58,0.15)", borderRadius:8, color:"rgba(255,255,255,0.8)", cursor:"pointer", fontSize:13, padding:"6px 8px", fontFamily:"inherit", outline:"none", colorScheme:"dark" }}
+              style={{ background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:8, color:"rgba(var(--tm-ink),0.8)", cursor:"pointer", fontSize:13, padding:"6px 8px", fontFamily:"inherit", outline:"none", colorScheme:"var(--tm-scheme)" }}
             >
               {Object.entries(LANG_FLAGS).map(([code, flag]) => (
                 <option key={code} value={code}>{LANG_NAMES[code]}</option>
@@ -134,15 +134,15 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
           <button onClick={onToggleTheme}
             title={lightMode?t.darkMode:t.lightMode}
             aria-label={lightMode?t.darkMode:t.lightMode}
-            style={{ padding:"6px 10px", background:"none", border:"1px solid rgba(201,151,58,0.15)", borderRadius:8, color:"rgba(255,255,255,0.45)", cursor:"pointer", fontSize:16 }}>
+            style={{ padding:"6px 10px", background:"none", border:"1px solid rgba(201,151,58,0.15)", borderRadius:8, color:"rgba(var(--tm-ink),0.7)", cursor:"pointer", fontSize:16 }}>
             <span aria-hidden="true">{lightMode ? "🌙" : "☀️"}</span>
           </button>
           <button
             onClick={() => setShowVoucher(true)}
-            style={{ padding:"6px 14px", background:"none", border:"1px solid rgba(201,151,58,0.4)", borderRadius:8, color:"#C9973A", cursor:"pointer", fontSize:12, fontFamily:"Georgia,serif", display:"flex", alignItems:"center", gap:6 }}
+            style={{ padding:"6px 14px", background:"none", border:"1px solid rgba(201,151,58,0.4)", borderRadius:8, color:"var(--tm-gold)", cursor:"pointer", fontSize:12, fontFamily:"Georgia,serif", display:"flex", alignItems:"center", gap:6 }}
           >
             🎟️ {entitlement && entitlement.plan !== "free"
-              ? <span>{tr("Formule")}{" "}{offre ? offre.label : ""} <span style={{background:"linear-gradient(135deg,#C9973A,#F0C97A)",color:C.dark,borderRadius:4,padding:"1px 6px",fontSize:11,fontWeight:700}}>✓</span></span>
+              ? <span>{tr("Formule")}{" "}{offre ? offre.label : ""} <span style={{background:"linear-gradient(135deg,#C9973A,#F0C97A)",color:C.dark,borderRadius:4,padding:"1px 6px",fontSize:12.5,fontWeight:700}}>✓</span></span>
               : <span>{tr("Code promo")} · {offre ? offre.label + " (" + offre.maxGuests + tr(" invités)") : ""}</span>}
           </button>
           <Btn variant="muted" small onClick={onLogout}>{tr("Déconnexion")}</Btn>
@@ -153,7 +153,7 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
         {/* Hero */}
         <div style={{ marginBottom:48, textAlign:"center" }}>
           <h1 style={{ fontSize:36, fontWeight:400, margin:"0 0 8px", letterSpacing:1 }}>{t.myEvents}</h1>
-          <p style={{ color:"rgba(255,255,255,0.45)", margin:0, fontSize:14 }}>{t.welcome}, {user && user.name || ""}</p>
+          <p style={{ color:"rgba(var(--tm-ink),0.7)", margin:0, fontSize:14 }}>{t.welcome}, {user && user.name || ""}</p>
         </div>
 
         <div style={{ display:"flex", gap:12, marginBottom:24, alignItems:"center" }}>
@@ -165,13 +165,13 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
             placeholder={t.searchPlaceholder}
             aria-label={t.searchPlaceholder}
             role="searchbox"
-            style={{ flex:1, padding:"10px 16px", background:"#18182a", border:"1px solid rgba(201,151,58,0.15)", borderRadius:12, color:"#ffffff", fontSize:14, fontFamily:"Georgia,serif", outline:"none" }}
+            style={{ flex:1, padding:"10px 16px", background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:12, color:"var(--tm-strong)", fontSize:14, fontFamily:"Georgia,serif", outline:"none" }}
           />
           <Btn onClick={()=>setShowNew(true)}>{t.newEvent}</Btn>
         </div>
 
         {myEvents.length===0 && (
-          <div style={{ textAlign:"center", padding:"80px 20px", color:"rgba(255,255,255,0.45)" }}>
+          <div style={{ textAlign:"center", padding:"80px 20px", color:"rgba(var(--tm-ink),0.7)" }}>
             <div style={{ fontSize:56, marginBottom:16 }}>🪑</div>
             <p style={{ fontSize:18 }}>{t.noEvents || t.noEvents || tr("Aucun événement pour le moment")}</p>
             <div style={{display:'flex',gap:10,justifyContent:'center',marginTop:20}}><Btn onClick={()=>setShowOnboarding(true)}>🚀 {t.createFirst||tr("Créer mon premier événement")}</Btn></div>
@@ -184,7 +184,7 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
             const unseated=ev.guests.filter(g=>!g.tableId).length;
             return (
               <div key={ev.id} onClick={()=>onOpenEvent(ev.id)} style={{
-                background:"#18182a", border:"1px solid rgba(201,151,58,0.15)", borderRadius:18, padding:24,
+                background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.15)", borderRadius:18, padding:24,
                 cursor:"pointer", transition:"all .2s",
                 boxShadow:`0 4px 20px ${theme.color}11`,
               }}
@@ -197,52 +197,52 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
                   <Badge color={theme.color}>{theme.label}</Badge>
                 </div>
                 <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:4 }}>
-                  <h3 style={{ color:"#ffffff", margin:0, fontSize:18, fontWeight:400, display:"flex", alignItems:"center", gap:8 }}>
+                  <h3 style={{ color:"var(--tm-strong)", margin:0, fontSize:18, fontWeight:400, display:"flex", alignItems:"center", gap:8 }}>
                     {globalSearch ? (function(){
                         var idx = ev.name.toLowerCase().indexOf(globalSearch.toLowerCase());
                         if (idx === -1) return ev.name;
                         return [
                           ev.name.slice(0, idx),
-                          <mark key="m" style={{background:"rgba(201,151,58,0.4)",color:"#fff",borderRadius:2,padding:"0 1px"}}>{ev.name.slice(idx,idx+globalSearch.length)}</mark>,
+                          <mark key="m" style={{background:"rgba(201,151,58,0.4)",color:"var(--tm-strong)",borderRadius:2,padding:"0 1px"}}>{ev.name.slice(idx,idx+globalSearch.length)}</mark>,
                           ev.name.slice(idx+globalSearch.length)
                         ];
                       })() : ev.name}
                     {(ev.guests||[]).length > 0 && (ev.guests||[]).every(function(g){ return g.tableId; }) && (
-                      <span style={{ fontSize:11, background:"rgba(39,174,96,0.15)", border:"1px solid rgba(39,174,96,0.3)", color:"#27AE60", borderRadius:6, padding:"1px 7px", fontWeight:700 }}>{tr("✅ Complet")}</span>
+                      <span style={{ fontSize:12.5, background:"rgba(39,174,96,0.15)", border:"1px solid rgba(39,174,96,0.3)", color:"#27AE60", borderRadius:6, padding:"1px 7px", fontWeight:700 }}>{tr("✅ Complet")}</span>
                     )}
                   </h3>
                   <button onClick={e=>{e.stopPropagation();const copy={...ev,id:Date.now(),name:ev.name+" (copie)",ownerId:user.id};setEvents(prev=>[...prev,copy]);sauver(copy);}}
                     title={t.duplicateEvent || tr("Dupliquer cet événement")}
                     aria-label={t.duplicateEvent ? `${t.duplicateEvent}: ${ev.name}` : `Dupliquer l'événement ${ev.name}`}
-                    style={{background:"none",border:"1px solid rgba(201,151,58,0.15)",borderRadius:8,color:"rgba(255,255,255,0.45)",cursor:"pointer",fontSize:12,padding:"3px 8px",fontFamily:"inherit"}}>
+                    style={{background:"none",border:"1px solid rgba(201,151,58,0.15)",borderRadius:8,color:"rgba(var(--tm-ink),0.7)",cursor:"pointer",fontSize:12,padding:"3px 8px",fontFamily:"inherit"}}>
                     <span aria-hidden="true">⧉</span>
                   </button>
                   {!guestMode && (
                     <button onClick={e=>{e.stopPropagation();mettreACorbeille(ev);}}
                       title={tr("Mettre à la corbeille")}
                       aria-label={tr("Mettre à la corbeille : ") + ev.name}
-                      style={{background:"none",border:"1px solid rgba(224,82,82,0.25)",borderRadius:8,color:"rgba(255,255,255,0.45)",cursor:"pointer",fontSize:12,padding:"3px 8px",fontFamily:"inherit",marginLeft:6}}>
+                      style={{background:"none",border:"1px solid rgba(224,82,82,0.25)",borderRadius:8,color:"rgba(var(--tm-ink),0.7)",cursor:"pointer",fontSize:12,padding:"3px 8px",fontFamily:"inherit",marginLeft:6}}>
                       <span aria-hidden="true">🗑</span>
                     </button>
                   )}
                 </div>
-                <p style={{ color:"rgba(255,255,255,0.45)", margin:"0 0 16px", fontSize:12 }}>
+                <p style={{ color:"rgba(var(--tm-ink),0.7)", margin:"0 0 16px", fontSize:12 }}>
                   {ev.date}
                   {(() => {
                     const days = Math.ceil((new Date(ev.date) - new Date()) / 86400000);
-                    if (days < 0) return <span style={{color:"rgba(255,255,255,0.45)",marginLeft:8}}>{t.past || tr("passé")}</span>;
+                    if (days < 0) return <span style={{color:"rgba(var(--tm-ink),0.7)",marginLeft:8}}>{t.past || tr("passé")}</span>;
                     if (days === 0) return <span style={{color:C.green,marginLeft:8,fontWeight:700}}>{tr("• Aujourd'hui !")}</span>;
                     if (days <= 7) return <span style={{color:C.red,marginLeft:8,fontWeight:700}}>• {t ? t.inDays : "In"} {days}{t ? t.days : "d"}</span>;
                     if (days <= 30) return <span style={{color:"#E8845A",marginLeft:8}}>• {t ? t.inDays : "In"} {days}{t ? t.days : "d"}</span>;
-                    return <span style={{color:"rgba(255,255,255,0.45)",marginLeft:8}}>• {t ? t.inDays : "In"} {days}{t ? t.days : "d"}</span>;
+                    return <span style={{color:"rgba(var(--tm-ink),0.7)",marginLeft:8}}>• {t ? t.inDays : "In"} {days}{t ? t.days : "d"}</span>;
                   })()}
                 </p>
-                <div style={{ display:"flex", gap:16, fontSize:12, color:"rgba(255,255,255,0.45)" }}>
+                <div style={{ display:"flex", gap:16, fontSize:12, color:"rgba(var(--tm-ink),0.7)" }}>
                   <span>🪑 {ev.tables.length} {t.tables}</span>
                   <span>👤 {ev.guests.length} {t.guests}</span>
                   {unseated>0 && <span style={{ color:C.red }}>⚠ {unseated} {t.unseated}</span>}
                   {globalSearch && ev.guests.some(g3=>g3.name.toLowerCase().includes(globalSearch.toLowerCase())) && (
-                    <span style={{color:"#C9973A"}}>✦ {ev.guests.filter(g3=>g3.name.toLowerCase().includes(globalSearch.toLowerCase())).length} invité(s) trouvé(s)</span>
+                    <span style={{color:"var(--tm-gold)"}}>✦ {ev.guests.filter(g3=>g3.name.toLowerCase().includes(globalSearch.toLowerCase())).length} invité(s) trouvé(s)</span>
                   )}
                 </div>
                 {ev.guests.length > 0 && (() => {
@@ -251,11 +251,11 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
                   const barCol = pct === 100 ? C.green : pct > 50 ? C.gold : C.red;
                   return (
                     <div style={{ marginTop:12 }}>
-                      <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.45)", marginBottom:4 }}>
+                      <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"rgba(var(--tm-ink),0.7)", marginBottom:4 }}>
                         <span>{t.placement}</span>
                         <span style={{color:barCol, fontWeight:700}}>{pct}%</span>
                       </div>
-                      <div style={{ height:4, background:"#13131e", borderRadius:99 }}>
+                      <div style={{ height:4, background:"var(--tm-surface)", borderRadius:99 }}>
                         <div style={{ height:"100%", width:`${pct}%`, background:barCol, borderRadius:99, transition:"width .4s" }}/>
                       </div>
                     </div>
@@ -269,15 +269,15 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
         {corbeille.length > 0 && (
           <div style={{ marginTop:32 }}>
             <button onClick={() => setShowCorbeille(v => !v)}
-              style={{ background:"none", border:"1px solid rgba(255,255,255,0.12)", borderRadius:8, color:"rgba(255,255,255,0.55)", cursor:"pointer", fontSize:13, padding:"6px 14px", fontFamily:"inherit" }}>
+              style={{ background:"none", border:"1px solid rgba(var(--tm-ink),0.12)", borderRadius:8, color:"rgba(var(--tm-ink),0.78)", cursor:"pointer", fontSize:13, padding:"6px 14px", fontFamily:"inherit" }}>
               {tr("🗑 Corbeille (")}{corbeille.length}) {showCorbeille ? "▲" : "▼"}
             </button>
             {showCorbeille && (
               <div style={{ marginTop:12, display:"flex", flexDirection:"column", gap:8 }}>
                 {corbeille.map(ev => (
-                  <div key={ev.id} style={{ display:"flex", alignItems:"center", gap:12, background:"#18182a", border:"1px solid rgba(255,255,255,0.06)", borderRadius:10, padding:"10px 14px" }}>
-                    <span style={{ flex:1, color:"rgba(255,255,255,0.7)", fontSize:14 }}>{ev.name}</span>
-                    <span style={{ color:"rgba(255,255,255,0.35)", fontSize:12 }}>{ev.deletedAt ? tr("supprimé le ") + ev.deletedAt.slice(0,10) : ""}</span>
+                  <div key={ev.id} style={{ display:"flex", alignItems:"center", gap:12, background:"var(--tm-surface2)", border:"1px solid rgba(var(--tm-ink),0.06)", borderRadius:10, padding:"10px 14px" }}>
+                    <span style={{ flex:1, color:"rgba(var(--tm-ink),0.7)", fontSize:14 }}>{ev.name}</span>
+                    <span style={{ color:"rgba(var(--tm-ink),0.62)", fontSize:12 }}>{ev.deletedAt ? tr("supprimé le ") + ev.deletedAt.slice(0,10) : ""}</span>
                     <Btn variant="muted" small onClick={() => restaurer(ev)}>{tr("Restaurer")}</Btn>
                     <Btn variant="muted" small onClick={() => supprimerDefinitivement(ev)}>{tr("Supprimer définitivement")}</Btn>
                   </div>
@@ -327,7 +327,7 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
       {showVoucher && <VoucherModal user={user} entitlement={entitlement} onClose={() => setShowVoucher(false)} onApply={handleCodeUtilise} />}
       <div aria-live="polite" aria-atomic="true" style={{ position:"fixed", bottom:24, left:"50%", transform:"translateX(-50%)", zIndex:9999, pointerEvents:"none" }}>
         {saveToast && (
-          <div style={{ background:"#1E1208", border:`1px solid ${C.green}`, borderRadius:10, padding:"10px 20px", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(0,0,0,0.4)", fontSize:13, color:C.green }}>
+          <div style={{ background:"var(--tm-card)", border:`1px solid ${C.green}`, borderRadius:10, padding:"10px 20px", display:"flex", alignItems:"center", gap:8, boxShadow:"0 4px 20px rgba(0,0,0,0.4)", fontSize:13, color:C.green }}>
             {t.savedCloud}
           </div>
         )}
@@ -349,7 +349,7 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
                 <button key={k} onClick={()=>setNewEv({...newEv,type:k})} style={{
                   padding:"10px 8px", borderRadius:10, border:`2px solid ${newEv.type===k?v.color:C.border}`,
                   background:newEv.type===k?v.color+"22":C.mid, cursor:"pointer",
-                  color:newEv.type===k?v.color:"rgba(255,255,255,0.45)", fontFamily:"inherit", fontSize:12, fontWeight:700,
+                  color:newEv.type===k?v.color:"rgba(var(--tm-ink),0.7)", fontFamily:"inherit", fontSize:12, fontWeight:700,
                   display:"flex", alignItems:"center", gap:6,
                 }}><span style={{fontSize:16}}>{v.icon}</span> {v.label}</button>
               ))}

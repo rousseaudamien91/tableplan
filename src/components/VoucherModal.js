@@ -38,11 +38,11 @@ export default function VoucherModal({ user, entitlement, onClose, onApply }) {
     <Modal open={true} onClose={onClose} title={t.voucherTitle || tr("Code promo")}>
       <div style={{ display:"flex", flexDirection:"column", gap:20 }}>
         {invite ? (
-          <div style={{ fontSize:14, color:"rgba(255,255,255,0.7)" }}>
+          <div style={{ fontSize:14, color:"rgba(var(--tm-ink),0.7)" }}>
             {tr("Connectez-vous avec Google pour utiliser un code promo.")}
           </div>
         ) : dejaActif ? (
-          <div style={{ fontSize:14, color:"rgba(255,255,255,0.8)" }}>
+          <div style={{ fontSize:14, color:"rgba(var(--tm-ink),0.8)" }}>
             Votre compte bénéficie déjà de la formule <b>{offreDe(entitlement.plan).label}</b>
             {" "}({offreDe(entitlement.plan).maxGuests} invités par événement).
           </div>

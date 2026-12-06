@@ -13,7 +13,7 @@ export default function QRModal({ open, onClose, eventId }) {
             QR Code<br/>{eventId}
           </div>
         </div>
-        <div style={{ fontSize:12, color:"rgba(255,255,255,0.45)", textAlign:"center", wordBreak:"break-all" }}>
+        <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.7)", textAlign:"center", wordBreak:"break-all" }}>
           {url}
         </div>
         <Btn onClick={()=>navigator.clipboard&&navigator.clipboard.writeText(url)}>

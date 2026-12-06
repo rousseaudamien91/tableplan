@@ -36,10 +36,10 @@ export default function AddGuestModal({ open, onClose, newGuest, setNewGuest, ad
             {/* Option aucun rôle */}
             <button onClick={()=>setNewGuest({...newGuest,role:""})} style={{
               padding:"7px 10px", borderRadius:8, gridColumn:"1/-1",
-              border:"1px solid "+(!newGuest.role?"rgba(255,255,255,0.3)":C.border),
-              background:!newGuest.role?"rgba(255,255,255,0.06)":C.mid,
-              cursor:"pointer", fontSize:11, fontFamily:"inherit",
-              color:!newGuest.role?"rgba(255,255,255,0.7)":"rgba(255,255,255,0.3)",
+              border:"1px solid "+(!newGuest.role?"rgba(var(--tm-ink),0.3)":C.border),
+              background:!newGuest.role?"rgba(var(--tm-ink),0.06)":C.mid,
+              cursor:"pointer", fontSize:12.5, fontFamily:"inherit",
+              color:!newGuest.role?"rgba(var(--tm-ink),0.7)":"rgba(var(--tm-ink),0.3)",
             }}>{tr("— Aucun rôle spécial")}</button>
             {roles.map(function(r) {
               var active = newGuest.role === r.id;
@@ -48,8 +48,8 @@ export default function AddGuestModal({ open, onClose, newGuest, setNewGuest, ad
                   padding:"7px 10px", borderRadius:8,
                   border:"2px solid "+(active?r.color:C.border),
                   background:active?r.color+"22":C.mid,
-                  cursor:"pointer", fontSize:11, fontWeight:active?700:400, fontFamily:"inherit",
-                  color:active?r.color:"rgba(255,255,255,0.45)",
+                  cursor:"pointer", fontSize:12.5, fontWeight:active?700:400, fontFamily:"inherit",
+                  color:active?r.color:"rgba(var(--tm-ink),0.7)",
                   display:"flex", alignItems:"center", gap:5,
                 }}>
                   {r.icon} {r.label}
@@ -67,8 +67,8 @@ export default function AddGuestModal({ open, onClose, newGuest, setNewGuest, ad
                 padding:"7px 10px", borderRadius:8,
                 border:"2px solid "+(newGuest.diet===ditem.id?ditem.color:C.border),
                 background:newGuest.diet===ditem.id?ditem.color+"22":C.mid,
-                cursor:"pointer", fontSize:11, fontWeight:newGuest.diet===ditem.id?700:400,
-                fontFamily:"inherit", color:newGuest.diet===ditem.id?ditem.color:"rgba(255,255,255,0.45)",
+                cursor:"pointer", fontSize:12.5, fontWeight:newGuest.diet===ditem.id?700:400,
+                fontFamily:"inherit", color:newGuest.diet===ditem.id?ditem.color:"rgba(var(--tm-ink),0.7)",
                 display:"flex", alignItems:"center", gap:6,
               }}>
                 {ditem.icon} {ditem.label}

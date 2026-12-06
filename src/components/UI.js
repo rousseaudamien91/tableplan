@@ -29,7 +29,7 @@ function Btn({ children, onClick, variant="primary", small, style={}, disabled }
     },
     ghost: {
       background: hov ? "rgba(201,151,58,0.12)" : "transparent",
-      color: hov ? "#F0C97A" : "#C9973A",
+      color: hov ? "var(--tm-gold-text)" : "#C9973A",
       border:"1px solid rgba(201,151,58,0.35)",
       boxShadow:"none",
     },
@@ -39,9 +39,9 @@ function Btn({ children, onClick, variant="primary", small, style={}, disabled }
       border: hov ? "none" : "1px solid rgba(224,82,82,0.35)",
     },
     secondary: {
-      background: hov ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
-      color:"rgba(255,255,255,0.8)",
-      border:"1px solid rgba(255,255,255,0.12)",
+      background: hov ? "rgba(var(--tm-ink),0.08)" : "rgba(var(--tm-ink),0.04)",
+      color:"rgba(var(--tm-ink),0.8)",
+      border:"1px solid rgba(var(--tm-ink),0.12)",
     },
   };
   return (
@@ -58,7 +58,7 @@ function Badge({ children, color, style={} }) {
     <span style={{
       display:"inline-flex", alignItems:"center",
       padding:"3px 9px", borderRadius:99,
-      fontSize:10, fontWeight:700, letterSpacing:.8, textTransform:"uppercase",
+      fontSize:12, fontWeight:700, letterSpacing:.8, textTransform:"uppercase",
       background: (color||"#C9973A")+"22",
       color: color||"#C9973A",
       border:`1px solid ${(color||"#C9973A")}44`,
@@ -74,10 +74,10 @@ function Modal({ title, onClose, children, width=520, open }) {
   return (
     <div style={{ position:"fixed", inset:0, zIndex:1000, display:"flex", alignItems:"center", justifyContent:"center", background:"rgba(0,0,0,0.7)", backdropFilter:"blur(6px)" }}
       onClick={e=>{ if(e.target===e.currentTarget) onClose(); }}>
-      <div style={{ background:"#18182a", border:"1px solid rgba(201,151,58,0.2)", borderRadius:16, padding:"28px 32px", width:"90%", maxWidth:width, maxHeight:"88vh", overflowY:"auto", boxShadow:"0 24px 80px rgba(0,0,0,0.6)", position:"relative" }}>
-        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:22, paddingBottom:16, borderBottom:"1px solid rgba(255,255,255,0.07)" }}>
-          <h2 style={{ margin:0, fontSize:17, fontWeight:700, color:"#ffffff", letterSpacing:.3 }}>{title}</h2>
-          <button onClick={onClose} style={{ background:"rgba(255,255,255,0.07)", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, width:30, height:30, cursor:"pointer", color:"rgba(255,255,255,0.5)", fontSize:16, display:"flex", alignItems:"center", justifyContent:"center", transition:"all .15s" }}
+      <div style={{ background:"var(--tm-surface2)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:16, padding:"28px 32px", width:"90%", maxWidth:width, maxHeight:"88vh", overflowY:"auto", boxShadow:"0 24px 80px rgba(0,0,0,0.6)", position:"relative" }}>
+        <div style={{ display:"flex", alignItems:"center", justifyContent:"space-between", marginBottom:22, paddingBottom:16, borderBottom:"1px solid rgba(var(--tm-ink),0.07)" }}>
+          <h2 style={{ margin:0, fontSize:17, fontWeight:700, color:"var(--tm-strong)", letterSpacing:.3 }}>{title}</h2>
+          <button onClick={onClose} style={{ background:"rgba(var(--tm-ink),0.07)", border:"1px solid rgba(var(--tm-ink),0.1)", borderRadius:8, width:30, height:30, cursor:"pointer", color:"rgba(var(--tm-ink),0.74)", fontSize:16, display:"flex", alignItems:"center", justifyContent:"center", transition:"all .15s" }}
             onMouseEnter={e=>{ e.currentTarget.style.background="rgba(255,255,255,0.12)"; e.currentTarget.style.color="#fff"; }}
             onMouseLeave={e=>{ e.currentTarget.style.background="rgba(255,255,255,0.07)"; e.currentTarget.style.color="rgba(255,255,255,0.5)"; }}>
             ✕
@@ -92,7 +92,7 @@ function Modal({ title, onClose, children, width=520, open }) {
 function Field({ label, children, style={} }) {
   return (
     <div style={{ marginBottom:16, ...style }}>
-      {label && <label style={{ display:"block", marginBottom:6, fontSize:12, fontWeight:600, color:"rgba(255,255,255,0.5)", letterSpacing:.8, textTransform:"uppercase" }}>{label}</label>}
+      {label && <label style={{ display:"block", marginBottom:6, fontSize:12, fontWeight:600, color:"rgba(var(--tm-ink),0.74)", letterSpacing:.8, textTransform:"uppercase" }}>{label}</label>}
       {children}
     </div>
   );
@@ -103,7 +103,7 @@ function Input({ value, onChange, placeholder, type="text", style={} }) {
   return (
     <input value={value} onChange={onChange} placeholder={placeholder} type={type}
       onFocus={()=>setFoc(true)} onBlur={()=>setFoc(false)}
-      style={{ width:"100%", padding:"9px 12px", background:"rgba(255,255,255,0.05)", border: foc ? "1px solid rgba(201,151,58,0.6)" : "1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"#ffffff", fontSize:14, outline:"none", transition:"border .15s", boxSizing:"border-box", fontFamily:"inherit", ...style }}
+      style={{ width:"100%", padding:"9px 12px", background:"rgba(var(--tm-ink),0.05)", border: foc ? "1px solid rgba(201,151,58,0.6)" : "1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"var(--tm-strong)", fontSize:14, outline:"none", transition:"border .15s", boxSizing:"border-box", fontFamily:"inherit", ...style }}
     />
   );
 }
@@ -111,7 +111,7 @@ function Input({ value, onChange, placeholder, type="text", style={} }) {
 function Select({ value, onChange, children, style={} }) {
   return (
     <select value={value} onChange={onChange}
-      style={{ width:"100%", padding:"9px 12px", background:"#18182a", border:"1px solid rgba(255,255,255,0.1)", borderRadius:8, color:"#ffffff", fontSize:14, outline:"none", cursor:"pointer", fontFamily:"inherit", ...style }}>
+      style={{ width:"100%", padding:"9px 12px", background:"var(--tm-surface2)", border:"1px solid rgba(var(--tm-ink),0.1)", borderRadius:8, color:"var(--tm-strong)", fontSize:14, outline:"none", cursor:"pointer", fontFamily:"inherit", ...style }}>
       {children}
     </select>
   );

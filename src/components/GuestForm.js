@@ -14,9 +14,9 @@ import { uid } from "../utils";
 function GuestForm({ event, onBack }) {
   const inputStyle = {
     width:"100%", padding:"9px 12px",
-    background:"rgba(255,255,255,0.05)",
-    border:"1px solid rgba(255,255,255,0.1)",
-    borderRadius:8, color:"#ffffff", fontSize:14,
+    background:"rgba(var(--tm-ink),0.05)",
+    border:"1px solid rgba(var(--tm-ink),0.1)",
+    borderRadius:8, color:"var(--tm-strong)", fontSize:14,
     outline:"none", boxSizing:"border-box", fontFamily:"inherit",
   };
 
@@ -30,11 +30,11 @@ function GuestForm({ event, onBack }) {
   };
 
   if (done) return (
-    <div style={{ minHeight:"100vh", background:"#0d0d14", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif" }}>
-      <div style={{ textAlign:"center", color:"#ffffff", padding:20 }}>
+    <div style={{ minHeight:"100vh", background:"var(--tm-bg)", display:"flex", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif" }}>
+      <div style={{ textAlign:"center", color:"var(--tm-strong)", padding:20 }}>
         <div style={{ fontSize:64 }}>🎉</div>
-        <h2 style={{ fontFamily:"Georgia,serif", color:"#C9973A", fontSize:28, fontWeight:400 }}>{tr("Merci !")}</h2>
-        <p style={{ color:"rgba(255,255,255,0.45)" }}>{tr("Vos préférences ont été enregistrées")}<br/>{tr("pour")}{" "}<strong style={{ color:"#ffffff" }}>{event.name}</strong></p>
+        <h2 style={{ fontFamily:"Georgia,serif", color:"var(--tm-gold)", fontSize:28, fontWeight:400 }}>{tr("Merci !")}</h2>
+        <p style={{ color:"rgba(var(--tm-ink),0.7)" }}>{tr("Vos préférences ont été enregistrées")}<br/>{tr("pour")}{" "}<strong style={{ color:"var(--tm-strong)" }}>{event.name}</strong></p>
         <Btn onClick={onBack} style={{ marginTop:24 }}>{tr("Retour à l'accueil")}</Btn>
       </div>
     </div>
@@ -48,7 +48,7 @@ function GuestForm({ event, onBack }) {
         <div style={{ textAlign:"center", marginBottom:28 }}>
           <div style={{ fontSize:40 }}>{theme.icon}</div>
           <h2 style={{ color:C.dark, margin:"8px 0 4px", fontSize:22, fontWeight:400 }}>{event.name}</h2>
-          <p style={{ color:"rgba(255,255,255,0.45)", fontSize:13, margin:0 }}>{tr("Merci de renseigner vos préférences")}</p>
+          <p style={{ color:"rgba(var(--tm-ink),0.7)", fontSize:13, margin:0 }}>{tr("Merci de renseigner vos préférences")}</p>
         </div>
 
         {/* Progress */}
@@ -100,7 +100,7 @@ function GuestForm({ event, onBack }) {
                   <button key={ditem.id} onClick={()=>toggleAllergy(ditem.id)} style={{
                     padding:"4px 12px", borderRadius:99, border:`1px solid ${form.allergies.includes(ditem.id)?ditem.color:"#ddd"}`,
                     background:form.allergies.includes(ditem.id)?ditem.color+"22":"#fff",
-                    cursor:"pointer", fontSize:11, fontFamily:"inherit", color:form.allergies.includes(ditem.id)?ditem.color:C.mid,
+                    cursor:"pointer", fontSize:12.5, fontFamily:"inherit", color:form.allergies.includes(ditem.id)?ditem.color:C.mid,
                   }}>{ditem.icon} {ditem.label}</button>
                 );})}
               </div>

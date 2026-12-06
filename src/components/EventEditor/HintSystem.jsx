@@ -66,7 +66,7 @@ export default function HintSystem({ ev, activeTab, user }) {
     <div style={{
       position:"fixed", bottom:32, left:"50%", transform:"translateX(-50%)",
       zIndex:8000, maxWidth:420, width:"calc(100% - 48px)",
-      background:"linear-gradient(135deg,#1a1228,#18182a)",
+      background:"linear-gradient(135deg,var(--tm-surface),var(--tm-surface2))",
       border:"1px solid rgba(201,151,58,0.35)",
       borderRadius:16, padding:"14px 18px",
       boxShadow:"0 8px 40px rgba(0,0,0,0.6)",
@@ -82,16 +82,16 @@ export default function HintSystem({ ev, activeTab, user }) {
       </div>
 
       {/* Texte */}
-      <div style={{ flex:1, fontSize:13, color:"rgba(255,255,255,0.85)", lineHeight:1.5 }}>
+      <div style={{ flex:1, fontSize:13, color:"rgba(var(--tm-ink),0.85)", lineHeight:1.5 }}>
         {current.text}
       </div>
 
       {/* Actions */}
       <div style={{ display:"flex", gap:6, flexShrink:0 }}>
-        <button onClick={function(){ dismiss(current.id); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.12)", color:"#F0C97A", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700 }}>
+        <button onClick={function(){ dismiss(current.id); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.12)", color:"var(--tm-gold-text)", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:700 }}>
           OK
         </button>
-        <button onClick={dismissAll} style={{ padding:"5px 8px", borderRadius:8, border:"none", background:"none", color:"rgba(255,255,255,0.25)", cursor:"pointer", fontSize:11, fontFamily:"inherit" }}>
+        <button onClick={dismissAll} style={{ padding:"5px 8px", borderRadius:8, border:"none", background:"none", color:"rgba(var(--tm-ink),0.55)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit" }}>
           {tr("Ne plus voir")}
         </button>
       </div>

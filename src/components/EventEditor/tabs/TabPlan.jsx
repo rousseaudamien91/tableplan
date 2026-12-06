@@ -57,6 +57,14 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   });
 
   function handleQuickGenerate(newTables) {
+    // S'il y a déjà des tables, les nouvelles vont dans les espaces libres (grille) au lieu de se superposer
+    if (tables.length > 0) {
+      var STEP = 150, M = 85, free = [];
+      for (var y = M; y <= plan.H - M; y += STEP)
+        for (var x = M; x <= plan.W - M; x += STEP)
+          if (!tables.some(function(t){ return Math.hypot(t.x - x, t.y - y) < STEP; })) free.push({ x: x, y: y });
+      newTables = newTables.map(function(t, i){ return free[i] ? { ...t, x: free[i].x, y: free[i].y } : t; });
+    }
     onUpdate({ ...ev, tables: [...tables, ...newTables] });
   }
 
@@ -117,12 +125,12 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {/* Stats */}
         <div style={{ display:"flex", gap:8 }}>
           <div style={{ background:C.card, borderRadius:8, padding:"6px 14px", fontSize:12, border:"1px solid rgba(201,151,58,0.12)", display:"flex", alignItems:"center", gap:6 }}>
-            🪑 <b style={{color:"#F0C97A"}}>{tables.length}</b>
-            <span style={{color:"rgba(255,255,255,0.35)"}}>{t&&t.tables||"tables"}</span>
+            🪑 <b style={{color:"var(--tm-gold-text)"}}>{tables.length}</b>
+            <span style={{color:"rgba(var(--tm-ink),0.62)"}}>{t&&t.tables||"tables"}</span>
           </div>
           <div style={{ background:C.card, borderRadius:8, padding:"6px 14px", fontSize:12, border:"1px solid rgba(201,151,58,0.12)", display:"flex", alignItems:"center", gap:6 }}>
-            👤 <b style={{color:"#F0C97A"}}>{seated}</b>
-            <span style={{color:"rgba(255,255,255,0.35)"}}>/ {guests.length}</span>
+            👤 <b style={{color:"var(--tm-gold-text)"}}>{seated}</b>
+            <span style={{color:"rgba(var(--tm-ink),0.62)"}}>/ {guests.length}</span>
           </div>
           {unseated > 0 && (
             <div style={{ background:"rgba(192,57,43,0.12)", borderRadius:8, padding:"6px 14px", fontSize:12, border:"1px solid rgba(192,57,43,0.25)", color:"#e07070", display:"flex", alignItems:"center", gap:6 }}>
@@ -134,11 +142,11 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {/* Barre placement */}
         {guests.length > 0 && (
           <div style={{ flex:1, minWidth:100, maxWidth:200 }}>
-            <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.35)", marginBottom:3 }}>
+            <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"rgba(var(--tm-ink),0.62)", marginBottom:3 }}>
               <span>{t&&t.placement||tr("Placement")}</span>
               <span style={{color:barColor, fontWeight:700}}>{pct}%</span>
             </div>
-            <div style={{ height:4, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
+            <div style={{ height:4, background:"rgba(var(--tm-ink),0.06)", borderRadius:99 }}>
               <div style={{ height:"100%", width:pct+"%", background:barColor, borderRadius:99, transition:"width .4s" }}/>
             </div>
           </div>
@@ -148,25 +156,25 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
 
         {/* Boutons actions */}
         <div style={{ display:"flex", gap:6 }}>
-          <button onClick={function(){ setShowConstraint(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+          <button onClick={function(){ setShowConstraint(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             🔗 {t&&t.constraints||tr("Contraintes")}
           </button>
-          <button onClick={function(){ setShowQR(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+          <button onClick={function(){ setShowQR(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             📱 QR
           </button>
-          <button onClick={function(){ setHighlightAvailable(function(v){ return !v; }); }} style={{ padding:"6px 12px", background: highlightAvailable?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color: highlightAvailable?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+          <button onClick={function(){ setHighlightAvailable(function(v){ return !v; }); }} style={{ padding:"6px 12px", background: highlightAvailable?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color: highlightAvailable?"var(--tm-gold-text)":"rgba(var(--tm-ink),0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             ✨ {t&&t.seeAvailable||tr("Places libres")}
           </button>
-          <select value={(PLAN_SIZES.find(function(p){ return p.W === plan.W && p.H === plan.H; })||{}).id || ""} onChange={function(e){ updatePlanSize(e.target.value); }} title={tr("Taille de la salle : agrandir pour placer plus de tables")} style={{ padding:"6px 8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.7)", fontSize:12, fontFamily:"inherit", colorScheme:"dark" }}>
+          <select value={(PLAN_SIZES.find(function(p){ return p.W === plan.W && p.H === plan.H; })||{}).id || ""} onChange={function(e){ updatePlanSize(e.target.value); }} title={tr("Taille de la salle : agrandir pour placer plus de tables")} style={{ padding:"6px 8px", background:"var(--tm-surface)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(var(--tm-ink),0.7)", fontSize:12, fontFamily:"inherit", colorScheme:"var(--tm-scheme)" }}>
             {PLAN_SIZES.map(function(p){ return <option key={p.id} value={p.id}>📐 {p.label}</option>; })}
           </select>
-          <div style={{ display:"flex", alignItems:"center", gap:3, border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, overflow:"hidden" }}>
-            <button onClick={function(){ setZoom(function(z){ return Math.max(0.3,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title={tr("Zoom -")}>−</button>
-            <span style={{ fontSize:10, color:"rgba(255,255,255,0.4)", minWidth:32, textAlign:"center" }}>{Math.round(zoom*100)}%</span>
-            <button onClick={function(){ setZoom(function(z){ return Math.min(3,+(z+0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom +">+</button>
-            <button onClick={function(){ setZoom(1); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:10 }} title={tr("Réinitialiser")}>⊙</button>
+          <div style={{ display:"flex", alignItems:"center", gap:3, border:"1px solid rgba(var(--tm-ink),0.08)", borderRadius:8, overflow:"hidden" }}>
+            <button onClick={function(){ setZoom(function(z){ return Math.max(0.3,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:14 }} title={tr("Zoom -")}>−</button>
+            <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.66)", minWidth:32, textAlign:"center" }}>{Math.round(zoom*100)}%</span>
+            <button onClick={function(){ setZoom(function(z){ return Math.min(3,+(z+0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:14 }} title="Zoom +">+</button>
+            <button onClick={function(){ setZoom(1); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(var(--tm-ink),0.58)", cursor:"pointer", fontSize:12 }} title={tr("Réinitialiser")}>⊙</button>
           </div>
-          <button onClick={function(){ setShowNames(function(v){ return !v; }); }} style={{ padding:"6px 12px", background:showNames?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:showNames?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
+          <button onClick={function(){ setShowNames(function(v){ return !v; }); }} style={{ padding:"6px 12px", background:showNames?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:showNames?"var(--tm-gold-text)":"rgba(var(--tm-ink),0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             {tr("👤 Noms")}
           </button>
           <button onClick={function(){ setShowQuick(true); }} style={{ padding:"6px 16px", background:"linear-gradient(135deg,#C9973A,#F0C97A)", border:"none", borderRadius:8, color:"#0d0d14", cursor:"pointer", fontSize:12, fontFamily:"inherit", fontWeight:800, display:"flex", alignItems:"center", gap:5 }}>
@@ -176,13 +184,13 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
       </div>
 
       {/* ── Sous-onglets ─────────────────────────────────────── */}
-      <div style={{ display:"flex", gap:2, padding:"0 24px", background:"rgba(0,0,0,0.15)", borderBottom:"1px solid rgba(255,255,255,0.04)" }}>
+      <div style={{ display:"flex", gap:2, padding:"0 24px", background:"rgba(0,0,0,0.15)", borderBottom:"1px solid rgba(var(--tm-ink),0.04)" }}>
         {PLAN_TABS.map(function(tab) {
           var active = subTab === tab.id;
           return (
             <button key={tab.id} onClick={function(){ setSubTab(tab.id); }} style={{
               padding:"8px 16px", background:"none", border:"none", cursor:"pointer",
-              color: active ? "#F0C97A" : "rgba(255,255,255,0.4)",
+              color: active ? "var(--tm-gold-text)" : "rgba(var(--tm-ink),0.66)",
               fontSize:12, fontFamily:"Georgia,serif", fontWeight: active ? 700 : 400,
               borderBottom: active ? "2px solid #C9973A" : "2px solid transparent",
               transition:"all .15s",
@@ -210,8 +218,8 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
               {tables.length === 0 && (
                 <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", zIndex:10, pointerEvents:"none" }}>
                   <div style={{ fontSize:48, marginBottom:12, opacity:.4 }}>🪑</div>
-                  <div style={{ fontSize:15, color:"rgba(255,255,255,0.3)", marginBottom:6 }}>{tr("Plan vide")}</div>
-                  <div style={{ fontSize:12, color:"rgba(255,255,255,0.2)", marginBottom:16 }}>{tr("Cliquez sur ⚡ + Table pour commencer")}</div>
+                  <div style={{ fontSize:15, color:"rgba(var(--tm-ink),0.58)", marginBottom:6 }}>{tr("Plan vide")}</div>
+                  <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.5)", marginBottom:16 }}>{tr("Cliquez sur ⚡ + Table pour commencer")}</div>
                 </div>
               )}
               <FloorPlan
@@ -230,11 +238,11 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
 
             {/* Panneau invités non placés */}
             <div style={{ width:200, flexShrink:0, display:"flex", flexDirection:"column", gap:8 }}>
-              <div style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", paddingBottom:6, borderBottom:"1px solid rgba(255,255,255,0.06)" }}>
+              <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", paddingBottom:6, borderBottom:"1px solid rgba(var(--tm-ink),0.06)" }}>
                 {tr("👤 Non placés (")}{unseated})
               </div>
               {unseated === 0 ? (
-                <div style={{ fontSize:11, color:C.green, textAlign:"center", padding:"20px 8px" }}>{tr("✅ Tous placés !")}</div>
+                <div style={{ fontSize:12.5, color:C.green, textAlign:"center", padding:"20px 8px" }}>{tr("✅ Tous placés !")}</div>
               ) : (
                 <div style={{ display:"flex", flexDirection:"column", gap:4, overflowY:"auto", maxHeight:460 }}>
                   {guests.filter(function(g){ return !g.tableId; }).map(function(g) {
@@ -245,22 +253,22 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                         onDragStart={function(e){ e.dataTransfer.setData("guestId", g.id); setDragGuestId(g.id); }}
                         onDragEnd={function(){ setDragGuestId(null); }}
                         style={{
-                          padding:"7px 10px", borderRadius:8, background: dragGuestId===g.id ? "rgba(201,151,58,0.2)" : "rgba(255,255,255,0.04)",
-                          border:"1px solid "+(dragGuestId===g.id?"rgba(201,151,58,0.4)":"rgba(255,255,255,0.06)"),
-                          cursor:"grab", fontSize:12, color:"rgba(255,255,255,0.75)",
+                          padding:"7px 10px", borderRadius:8, background: dragGuestId===g.id ? "rgba(201,151,58,0.2)" : "rgba(var(--tm-ink),0.04)",
+                          border:"1px solid "+(dragGuestId===g.id?"rgba(201,151,58,0.4)":"rgba(var(--tm-ink),0.06)"),
+                          cursor:"grab", fontSize:12, color:"rgba(var(--tm-ink),0.75)",
                           transition:"all .15s",
                         }}
                       >
                         <div style={{ fontWeight:600 }}>{g.name}</div>
                         {g.diet && g.diet !== "standard" && (
-                          <div style={{ fontSize:10, color:"rgba(255,255,255,0.35)", marginTop:2 }}>{g.diet}</div>
+                          <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.62)", marginTop:2 }}>{g.diet}</div>
                         )}
                       </div>
                     );
                   })}
                 </div>
               )}
-              <div style={{ fontSize:10, color:"rgba(255,255,255,0.2)", textAlign:"center", marginTop:4, lineHeight:1.4 }}>
+              <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.5)", textAlign:"center", marginTop:4, lineHeight:1.4 }}>
                 {tr("Glissez un invité sur une table")}
               </div>
             </div>
@@ -271,7 +279,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {subTab === "list" && (
           <div style={{ padding:"20px 24px" }}>
             {tables.length === 0 ? (
-              <div style={{ textAlign:"center", padding:"60px 20px", color:"rgba(255,255,255,0.25)" }}>
+              <div style={{ textAlign:"center", padding:"60px 20px", color:"rgba(var(--tm-ink),0.55)" }}>
                 <div style={{ fontSize:48, marginBottom:12 }}>🪑</div>
                 <div style={{ fontSize:14 }}>Aucune table — cliquez "+ Table" pour en ajouter</div>
               </div>
@@ -282,29 +290,29 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                   var tblPct    = tbl.capacity > 0 ? Math.round(tblGuests.length / tbl.capacity * 100) : 0;
                   var tblColor  = tbl.color || C.gold;
                   return (
-                    <div key={tbl.id} style={{ background:C.card, border:"1px solid rgba(255,255,255,0.06)", borderRadius:14, padding:"16px 18px", position:"relative" }}>
+                    <div key={tbl.id} style={{ background:C.card, border:"1px solid rgba(var(--tm-ink),0.06)", borderRadius:14, padding:"16px 18px", position:"relative" }}>
                       {/* Barre couleur */}
                       <div style={{ position:"absolute", top:0, left:0, right:0, height:3, borderRadius:"14px 14px 0 0", background:tblColor }}/>
 
                       <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", marginBottom:8 }}>
                         <div>
-                          <div style={{ fontWeight:800, fontSize:15, color:"#ffffff" }}>
+                          <div style={{ fontWeight:800, fontSize:15, color:"var(--tm-strong)" }}>
                             {tr("Table")}{" "}{tbl.number}{tbl.label ? " — "+tbl.label : ""}
                           </div>
-                          <div style={{ fontSize:11, color:"rgba(255,255,255,0.35)", marginTop:2 }}>
+                          <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.62)", marginTop:2 }}>
                             {tbl.shape === "round" ? tr("⬤ Ronde") : tr("▬ Rectangle")} · {tbl.capacity} places
                           </div>
                         </div>
-                        <button onClick={function(){ removeTable(tbl.id); }} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.2)", cursor:"pointer", fontSize:16, padding:0 }}>×</button>
+                        <button onClick={function(){ removeTable(tbl.id); }} style={{ background:"none", border:"none", color:"rgba(var(--tm-ink),0.5)", cursor:"pointer", fontSize:16, padding:0 }}>×</button>
                       </div>
 
                       {/* Progression */}
                       <div style={{ marginBottom:8 }}>
-                        <div style={{ display:"flex", justifyContent:"space-between", fontSize:10, color:"rgba(255,255,255,0.35)", marginBottom:4 }}>
+                        <div style={{ display:"flex", justifyContent:"space-between", fontSize:12, color:"rgba(var(--tm-ink),0.62)", marginBottom:4 }}>
                           <span>{tblGuests.length}/{tbl.capacity}{" "}{tr("placés")}</span>
                           <span style={{ color: tblPct===100?C.green:tblPct>50?C.gold:C.muted, fontWeight:700 }}>{tblPct}%</span>
                         </div>
-                        <div style={{ height:4, background:"rgba(255,255,255,0.06)", borderRadius:99 }}>
+                        <div style={{ height:4, background:"rgba(var(--tm-ink),0.06)", borderRadius:99 }}>
                           <div style={{ height:"100%", width:tblPct+"%", background: tblPct===100?C.green:tblPct>50?C.gold:C.muted, borderRadius:99, transition:"width .3s" }}/>
                         </div>
                       </div>
@@ -314,7 +322,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                         <div style={{ display:"flex", flexWrap:"wrap", gap:4, marginTop:8 }}>
                           {tblGuests.map(function(g) {
                             return (
-                              <div key={g.id} style={{ background:"rgba(255,255,255,0.06)", borderRadius:6, padding:"3px 8px", fontSize:11, color:"rgba(255,255,255,0.65)" }}>
+                              <div key={g.id} style={{ background:"rgba(var(--tm-ink),0.06)", borderRadius:6, padding:"3px 8px", fontSize:12.5, color:"rgba(var(--tm-ink),0.65)" }}>
                                 {g.name}
                               </div>
                             );
@@ -333,7 +341,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {subTab === "room" && (
           <div style={{ padding:"20px 24px" }}>
             <div style={{ marginBottom:16 }}>
-              <div style={{ fontSize:12, color:"rgba(255,255,255,0.4)", marginBottom:4 }}>
+              <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.66)", marginBottom:4 }}>
                 {tr("Dessinez ou choisissez un préset pour définir la forme de votre salle")}
               </div>
             </div>

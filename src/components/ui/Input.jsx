@@ -24,7 +24,7 @@ export default function Input({
         width: "100%",
         boxSizing: "border-box",
         padding: "10px 14px",
-        background: theme.background || "#13131e",
+        background: theme.background || "var(--tm-surface)",
         border: `1px solid ${focused ? (theme.primary || "#C9973A") : (theme.border || "rgba(201,151,58,0.2)")}`,
         borderRadius: 8,
         color: theme.text || "#ffffff",
@@ -34,7 +34,7 @@ export default function Input({
         transition: "border .2s",
         opacity: disabled ? 0.5 : 1,
         cursor: disabled ? "not-allowed" : "text",
-        colorScheme: "dark",
+        colorScheme: "var(--tm-scheme)",
         ...style,
       }}
     />

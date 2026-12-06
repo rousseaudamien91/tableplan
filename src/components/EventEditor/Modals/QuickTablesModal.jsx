@@ -93,15 +93,15 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
 
   return (
     <div style={{ position:"fixed", inset:0, background:"rgba(0,0,0,0.85)", zIndex:9999, display:"flex", alignItems:"center", justifyContent:"center", padding:16, fontFamily:"Georgia,serif" }}>
-      <div style={{ width:"100%", maxWidth:480, background:"#18182a", borderRadius:20, border:"1px solid rgba(201,151,58,0.2)", padding:"28px 28px 24px" }}>
+      <div style={{ width:"100%", maxWidth:480, background:"var(--tm-surface2)", borderRadius:20, border:"1px solid rgba(201,151,58,0.2)", padding:"28px 28px 24px" }}>
 
         {/* Header */}
         <div style={{ display:"flex", justifyContent:"space-between", alignItems:"center", marginBottom:24 }}>
           <div>
-            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"#fff" }}>{tr("⚡ Génération rapide")}</h2>
-            <div style={{ fontSize:12, color:"rgba(255,255,255,0.35)", marginTop:2 }}>{tr("Crée et place les tables automatiquement")}</div>
+            <h2 style={{ margin:0, fontSize:18, fontWeight:800, color:"var(--tm-strong)" }}>{tr("⚡ Génération rapide")}</h2>
+            <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.62)", marginTop:2 }}>{tr("Crée et place les tables automatiquement")}</div>
           </div>
-          <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:20 }}>✕</button>
+          <button onClick={onClose} style={{ background:"none", border:"none", color:"rgba(var(--tm-ink),0.66)", cursor:"pointer", fontSize:20 }}>✕</button>
         </div>
 
         {/* Formulaire */}
@@ -109,47 +109,47 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
 
           {/* Nombre de tables */}
           <div>
-            <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
+            <label style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
               {tr("NOMBRE DE TABLES")}
             </label>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <button onClick={function(){ setCount(function(c){ return Math.max(1,c-1); }); }}
-                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>−</button>
+                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"var(--tm-gold-text)", cursor:"pointer", fontSize:18, fontWeight:700 }}>−</button>
               <input type="number" value={count} min="1" max="100"
                 onChange={function(e){ var v=parseInt(e.target.value); if(!isNaN(v)) setCount(Math.max(1,Math.min(100,v))); }}
                 onFocus={function(e){ e.target.select(); }}
                 onBlur={function(e){ if(!e.target.value||parseInt(e.target.value)<1) setCount(1); }}
-                style={{ width:70, textAlign:"center", padding:"8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:20, fontWeight:800, fontFamily:"inherit", outline:"none", colorScheme:"dark", MozAppearance:"textfield" }}
+                style={{ width:70, textAlign:"center", padding:"8px", background:"var(--tm-surface)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"var(--tm-strong)", fontSize:20, fontWeight:800, fontFamily:"inherit", outline:"none", colorScheme:"var(--tm-scheme)", MozAppearance:"textfield" }}
               />
               <button onClick={function(){ setCount(function(c){ return Math.min(100,c+1); }); }}
-                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
-              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>tables (max 100)</span>
+                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"var(--tm-gold-text)", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
+              <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.58)" }}>tables (max 100)</span>
             </div>
           </div>
 
           {/* Places par table */}
           <div>
-            <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
+            <label style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>
               {tr("PLACES PAR TABLE")}
             </label>
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <button onClick={function(){ setCapacity(function(c){ return Math.max(1,c-1); }); }}
-                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>−</button>
+                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"var(--tm-gold-text)", cursor:"pointer", fontSize:18, fontWeight:700 }}>−</button>
               <input type="number" value={capacity} min="1" max="30"
                 onChange={function(e){ var v=parseInt(e.target.value); if(!isNaN(v)) setCapacity(Math.max(1,Math.min(30,v))); }}
                 onFocus={function(e){ e.target.select(); }}
                 onBlur={function(e){ if(!e.target.value||parseInt(e.target.value)<1) setCapacity(1); }}
-                style={{ width:70, textAlign:"center", padding:"8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:20, fontWeight:800, fontFamily:"inherit", outline:"none", colorScheme:"dark", MozAppearance:"textfield" }}
+                style={{ width:70, textAlign:"center", padding:"8px", background:"var(--tm-surface)", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"var(--tm-strong)", fontSize:20, fontWeight:800, fontFamily:"inherit", outline:"none", colorScheme:"var(--tm-scheme)", MozAppearance:"textfield" }}
               />
               <button onClick={function(){ setCapacity(function(c){ return Math.min(30,c+1); }); }}
-                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
-              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>{tr("places ·")}{" "}{count * capacity}{" "}{tr("total")}</span>
+                style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"var(--tm-gold-text)", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
+              <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.58)" }}>{tr("places ·")}{" "}{count * capacity}{" "}{tr("total")}</span>
             </div>
           </div>
 
           {/* Forme */}
           <div>
-            <label style={{ fontSize:11, color:"rgba(255,255,255,0.4)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>{tr("FORME DES TABLES")}</label>
+            <label style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", display:"block", marginBottom:8 }}>{tr("FORME DES TABLES")}</label>
             <div style={{ display:"flex", gap:8 }}>
               {[
                 { id:"round", label:tr("⬤ Ronde") },
@@ -159,9 +159,9 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
                 return (
                   <button key={s.id} onClick={function(){ setShape(s.id); }} style={{
                     flex:1, padding:"10px 14px", borderRadius:10,
-                    border:"2px solid "+(active?"#C9973A":"rgba(255,255,255,0.08)"),
-                    background:active?"rgba(201,151,58,0.15)":"rgba(255,255,255,0.03)",
-                    color:active?"#F0C97A":"rgba(255,255,255,0.45)",
+                    border:"2px solid "+(active?"#C9973A":"rgba(var(--tm-ink),0.08)"),
+                    background:active?"rgba(201,151,58,0.15)":"rgba(var(--tm-ink),0.03)",
+                    color:active?"var(--tm-gold-text)":"rgba(var(--tm-ink),0.7)",
                     cursor:"pointer", fontSize:13, fontFamily:"inherit", fontWeight:active?700:400,
                   }}>{s.label}</button>
                 );
@@ -171,8 +171,8 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
         </div>
 
         {/* Aperçu miniature */}
-        <div style={{ background:"#0a0604", borderRadius:12, border:"1px solid rgba(201,151,58,0.12)", padding:8, marginBottom:20 }}>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.3)", marginBottom:6, textAlign:"center", letterSpacing:1, textTransform:"uppercase" }}>{tr("Aperçu du placement")}</div>
+        <div style={{ background:"var(--tm-plan)", borderRadius:12, border:"1px solid rgba(201,151,58,0.12)", padding:8, marginBottom:20 }}>
+          <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.58)", marginBottom:6, textAlign:"center", letterSpacing:1, textTransform:"uppercase" }}>{tr("Aperçu du placement")}</div>
           <svg viewBox="0 0 300 180" style={{ width:"100%", display:"block" }}>
             <rect width="300" height="180" fill="#0a0604"/>
             {/* Grille légère */}
@@ -189,14 +189,14 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
                 : <rect key={i} x={pos.x-16} y={pos.y-9} width={32} height={18} rx="3" fill="rgba(201,151,58,0.15)" stroke="#C9973A" strokeWidth="1"/>;
             })}
           </svg>
-          <div style={{ fontSize:10, color:"rgba(255,255,255,0.25)", textAlign:"center", marginTop:4 }}>
+          <div style={{ fontSize:12, color:"rgba(var(--tm-ink),0.55)", textAlign:"center", marginTop:4 }}>
             {count} tables · {count * capacity} places au total
           </div>
         </div>
 
         {/* Actions */}
         <div style={{ display:"flex", gap:10 }}>
-          <button onClick={onClose} style={{ flex:1, padding:"11px", border:"1px solid rgba(255,255,255,0.1)", borderRadius:10, background:"none", color:"rgba(255,255,255,0.4)", cursor:"pointer", fontSize:13, fontFamily:"inherit" }}>
+          <button onClick={onClose} style={{ flex:1, padding:"11px", border:"1px solid rgba(var(--tm-ink),0.1)", borderRadius:10, background:"none", color:"rgba(var(--tm-ink),0.66)", cursor:"pointer", fontSize:13, fontFamily:"inherit" }}>
             {tr("Annuler")}
           </button>
           <button onClick={handleGenerate} style={{ flex:2, padding:"11px", border:"none", borderRadius:10, background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", cursor:"pointer", fontWeight:800, fontSize:13, fontFamily:"inherit" }}>
@@ -205,7 +205,7 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
         </div>
         {onAddSingle && (
           <div style={{ textAlign:"center", marginTop:10 }}>
-            <button onClick={function(){ onClose(); onAddSingle(); }} style={{ background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:11, fontFamily:"inherit", textDecoration:"underline" }}>
+            <button onClick={function(){ onClose(); onAddSingle(); }} style={{ background:"none", border:"none", color:"rgba(var(--tm-ink),0.58)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit", textDecoration:"underline" }}>
               {tr("Ajouter une seule table manuellement →")}
             </button>
           </div>

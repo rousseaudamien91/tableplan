@@ -30,9 +30,9 @@ export default function AddBudgetModal({ open, onClose, newBudgetLine, setNewBud
         </Field>
         <div style={{ display:"flex", alignItems:"center", gap:10 }}>
           <button onClick={()=>setNewBudgetLine({...newBudgetLine,paid:!newBudgetLine.paid})} style={{ width:22, height:22, borderRadius:6, border:`2px solid ${newBudgetLine.paid?C.green:C.border}`, background:newBudgetLine.paid?C.green:"transparent", cursor:"pointer", display:"flex", alignItems:"center", justifyContent:"center" }}>
-            {newBudgetLine.paid && <span style={{color:"#fff",fontSize:10}}>✓</span>}
+            {newBudgetLine.paid && <span style={{color:"var(--tm-strong)",fontSize:12}}>✓</span>}
           </button>
-          <span style={{ fontSize:13, color:"rgba(255,255,255,0.65)" }}>{tr("Déjà payé")}</span>
+          <span style={{ fontSize:13, color:"rgba(var(--tm-ink),0.65)" }}>{tr("Déjà payé")}</span>
         </div>
         <Btn onClick={updateEv} style={{marginTop:4}}>{tr("Ajouter la dépense")}</Btn>
       </div>

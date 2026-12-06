@@ -64,18 +64,18 @@ function GuestJoinPage({ eventId }) {
   }, [eventId]);
 
   if (loading) return (
-    <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", alignItems:"center", justifyContent:"center" }}>
-      <div style={{ color:"#C9973A", fontSize:18 }}>{tr("🪑 Chargement…")}</div>
+    <div style={{ minHeight:"100vh", background:"var(--tm-dark)", display:"flex", alignItems:"center", justifyContent:"center" }}>
+      <div style={{ color:"var(--tm-gold)", fontSize:18 }}>{tr("🪑 Chargement…")}</div>
     </div>
   );
 
   if (!ev) return (
-    <div style={{ minHeight:"100vh", background:"#120C08", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif", padding:20, textAlign:"center" }}>
+    <div style={{ minHeight:"100vh", background:"var(--tm-dark)", display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", fontFamily:"Georgia,serif", padding:20, textAlign:"center" }}>
       <div style={{ fontSize:48, marginBottom:16 }}>🔍</div>
-      <h2 style={{ color:"#C9973A", fontWeight:400 }}>{tr("Événement introuvable")}</h2>
+      <h2 style={{ color:"var(--tm-gold)", fontWeight:400 }}>{tr("Événement introuvable")}</h2>
       <p style={{ color:"#8A7355", marginBottom:8 }}>{tr("Le lien est peut-être expiré ou invalide.")}</p>
       <p style={{ color:"#5a3a1a", fontSize:12 }}>{tr("Demandez à l'organisateur de partager le lien via le bouton \"🔗 Partager\" de l'application.")}</p>
-      <a href="/" style={{ marginTop:24, color:"#C9973A", fontSize:14 }}>{tr("← Retour à TableMaître")}</a>
+      <a href="/" style={{ marginTop:24, color:"var(--tm-gold)", fontSize:14 }}>{tr("← Retour à TableMaître")}</a>
     </div>
   );
 
@@ -85,12 +85,12 @@ function GuestJoinPage({ eventId }) {
   const totalGuests = (ev.guests||[]).length;
 
   return (
-    <div style={{ minHeight:"100vh", background:`linear-gradient(135deg, #120C08, #1a0e06)`, fontFamily:"Georgia,'Palatino Linotype',serif", padding:"20px 16px" }}>
+    <div style={{ minHeight:"100vh", background:`linear-gradient(135deg, var(--tm-dark), var(--tm-card))`, fontFamily:"Georgia,'Palatino Linotype',serif", padding:"20px 16px" }}>
       {/* Header */}
       <div style={{ maxWidth:480, margin:"0 auto" }}>
         <div style={{ textAlign:"center", marginBottom:32 }}>
           <div style={{ fontSize:48, marginBottom:8 }}>{theme.icon}</div>
-          <h1 style={{ fontSize:28, fontWeight:400, color:"#C9973A", letterSpacing:2, margin:"0 0 8px" }}>{ev.name}</h1>
+          <h1 style={{ fontSize:28, fontWeight:400, color:"var(--tm-gold)", letterSpacing:2, margin:"0 0 8px" }}>{ev.name}</h1>
           <p style={{ color:"#8A7355", fontSize:14 }}>
             📅 {new Date(ev.date).toLocaleDateString("fr-FR", { weekday:"long", day:"numeric", month:"long", year:"numeric" })}
           </p>
@@ -104,17 +104,17 @@ function GuestJoinPage({ eventId }) {
             { label:tr("Invités"), val:totalGuests, icon:"👥" },
             { label:tr("Placés"), val:seatedCount, icon:"✅" },
           ].map(s => (
-            <div key={s.label} style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:12, padding:"12px 20px", textAlign:"center", flex:1 }}>
+            <div key={s.label} style={{ background:"var(--tm-card)", border:"1px solid #3a2a1a", borderRadius:12, padding:"12px 20px", textAlign:"center", flex:1 }}>
               <div style={{ fontSize:20 }}>{s.icon}</div>
-              <div style={{ color:"#C9973A", fontSize:20, fontWeight:700 }}>{s.val}</div>
-              <div style={{ color:"#8A7355", fontSize:11 }}>{s.label}</div>
+              <div style={{ color:"var(--tm-gold)", fontSize:20, fontWeight:700 }}>{s.val}</div>
+              <div style={{ color:"#8A7355", fontSize:12.5 }}>{s.label}</div>
             </div>
           ))}
         </div>
 
         {/* Rechercher sa place */}
-        <div style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:16, padding:24, marginBottom:20 }}>
-          <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🔍 Trouver ma place")}</h3>
+        <div style={{ background:"var(--tm-card)", border:"1px solid #3a2a1a", borderRadius:16, padding:24, marginBottom:20 }}>
+          <h3 style={{ color:"var(--tm-gold)", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🔍 Trouver ma place")}</h3>
           <input
             placeholder={tr("Votre prénom ou nom…")}
             onChange={e => {
@@ -201,7 +201,7 @@ function GuestJoinPage({ eventId }) {
                     }
                   }}
                 />
-                <p style={{ color:"#4a7a4a", fontSize:11, marginTop:6 }}>
+                <p style={{ color:"#4a7a4a", fontSize:12.5, marginTop:6 }}>
                   {found.diet && found.diet !== "standard" ? tr("✅ Régime enregistré — ") : ""}
                   Vos préférences seront transmises à l'organisateur
                 </p>
@@ -212,8 +212,8 @@ function GuestJoinPage({ eventId }) {
 
         {/* Plan par tables */}
         {(ev.tables||[]).length > 0 && (
-          <div style={{ background:"#1E1208", border:"1px solid #3a2a1a", borderRadius:16, padding:24 }}>
-            <h3 style={{ color:"#C9973A", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🪑 Plan de table")}</h3>
+          <div style={{ background:"var(--tm-card)", border:"1px solid #3a2a1a", borderRadius:16, padding:24 }}>
+            <h3 style={{ color:"var(--tm-gold)", fontWeight:400, fontSize:16, marginBottom:16 }}>{tr("🪑 Plan de table")}</h3>
             <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
               {(ev.tables||[]).map(tbl => {
                 const tGuests = (ev.guests||[]).filter(g => g.tableId === tbl.id);
@@ -245,7 +245,7 @@ function GuestJoinPage({ eventId }) {
           </div>
         )}
 
-        <p style={{ textAlign:"center", color:"#5a3a1a", fontSize:11, marginTop:24 }}>
+        <p style={{ textAlign:"center", color:"#5a3a1a", fontSize:12.5, marginTop:24 }}>
           {tr("Propulsé par TableMaître 🪑")}
         </p>
       </div>
