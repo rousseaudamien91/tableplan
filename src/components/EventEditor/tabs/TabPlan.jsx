@@ -1,6 +1,6 @@
 /* eslint-disable */
 import { useState } from "react";
-import { FloorPlan, RoomShapeEditor } from "../../FloorPlan";
+import { FloorPlan, RoomShapeEditor, PLAN_SIZES, planSize } from "../../FloorPlan";
 import Btn from "../../ui/Btn";
 import AddTableModal    from "../Modals/AddTableModal";
 import QuickTablesModal from "../Modals/QuickTablesModal";
@@ -97,6 +97,11 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
 
   function updateTables(newTables)   { onUpdate({ ...ev, tables: newTables }); }
   function updateRoomShape(shape)    { onUpdate({ ...ev, roomShape: shape }); }
+  var plan = planSize(ev);
+  function updatePlanSize(id) {
+    var sz = PLAN_SIZES.find(function(p){ return p.id === id; });
+    if (sz) onUpdate({ ...ev, planW: sz.W, planH: sz.H });
+  }
 
   return (
     <div style={{ display:"flex", flexDirection:"column", height:"100%" }}>
@@ -147,10 +152,13 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
           <button onClick={function(){ setHighlightAvailable(function(v){ return !v; }); }} style={{ padding:"6px 12px", background: highlightAvailable?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color: highlightAvailable?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             ✨ {t&&t.seeAvailable||"Places libres"}
           </button>
+          <select value={(PLAN_SIZES.find(function(p){ return p.W === plan.W && p.H === plan.H; })||{}).id || ""} onChange={function(e){ updatePlanSize(e.target.value); }} title="Taille de la salle : agrandir pour placer plus de tables" style={{ padding:"6px 8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(255,255,255,0.7)", fontSize:12, fontFamily:"inherit", colorScheme:"dark" }}>
+            {PLAN_SIZES.map(function(p){ return <option key={p.id} value={p.id}>📐 {p.label}</option>; })}
+          </select>
           <div style={{ display:"flex", alignItems:"center", gap:3, border:"1px solid rgba(255,255,255,0.08)", borderRadius:8, overflow:"hidden" }}>
-            <button onClick={function(){ setZoom(function(z){ return Math.max(0.5,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom -">−</button>
+            <button onClick={function(){ setZoom(function(z){ return Math.max(0.3,+(z-0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom -">−</button>
             <span style={{ fontSize:10, color:"rgba(255,255,255,0.4)", minWidth:32, textAlign:"center" }}>{Math.round(zoom*100)}%</span>
-            <button onClick={function(){ setZoom(function(z){ return Math.min(2,+(z+0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom +">+</button>
+            <button onClick={function(){ setZoom(function(z){ return Math.min(3,+(z+0.1).toFixed(1)); }); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:14 }} title="Zoom +">+</button>
             <button onClick={function(){ setZoom(1); }} style={{ padding:"5px 8px", background:"none", border:"none", color:"rgba(255,255,255,0.3)", cursor:"pointer", fontSize:10 }} title="Réinitialiser">⊙</button>
           </div>
           <button onClick={function(){ setShowNames(function(v){ return !v; }); }} style={{ padding:"6px 12px", background:showNames?"rgba(201,151,58,0.15)":"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:showNames?"#F0C97A":"rgba(255,255,255,0.5)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
@@ -191,7 +199,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
               onWheel={function(e) {
                 if (!e.ctrlKey && !e.metaKey) return;
                 e.preventDefault();
-                setZoom(function(z){ return Math.max(0.5, Math.min(2, +(z + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(1))); });
+                setZoom(function(z){ return Math.max(0.3, Math.min(3, +(z + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(1))); });
               }}>
               <div style={{ transform:"scale("+zoom+")", transformOrigin:"top left", transition:"transform .15s" }}>
               {tables.length === 0 && (
@@ -324,7 +332,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 Dessinez ou choisissez un préset pour définir la forme de votre salle
               </div>
             </div>
-            <RoomShapeEditor shape={ev.roomShape || []} onChange={updateRoomShape} />
+            <RoomShapeEditor shape={ev.roomShape || []} onChange={updateRoomShape} width={plan.W} height={plan.H} />
           </div>
         )}
       </div>
@@ -336,6 +344,8 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         onGenerate={handleQuickGenerate}
         onAddSingle={function(){ setShowAddTable(true); }}
         existingCount={tables.length}
+        planW={plan.W}
+        planH={plan.H}
       />
       <AddTableModal
         open={showAddTable}

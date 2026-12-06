@@ -9,10 +9,19 @@ import { Btn } from "./UI";
 // FLOOR PLAN — Éditeur de salle et plan de table
 // ═══════════════════════════════════════════════════════════════
 
-const CANVAS_W = 800;
-const CANVAS_H = 560;
+// Tailles de salle proposées (unités du plan). 800×560 = ~35 tables de 8 (≈280 places).
+const PLAN_SIZES = [
+  { id:"S",  label:"Salle normale",      W:800,  H:560  },
+  { id:"M",  label:"Grande salle",       W:1200, H:840  },
+  { id:"L",  label:"Très grande salle",  W:1600, H:1120 },
+  { id:"XL", label:"Salle géante",       W:2200, H:1540 },
+];
+function planSize(ev) {
+  return { W: (ev && ev.planW) || 800, H: (ev && ev.planH) || 560 };
+}
 
-function RoomShapeEditor({ shape, onChange }) {
+function RoomShapeEditor({ shape, onChange, width, height }) {
+  const CANVAS_W = width || 800, CANVAS_H = height || 560;
   const svgRef = useRef(null);
   const [mode, setMode] = useState("view"); // view | draw | edit
   const [drawing, setDrawing] = useState([]);
@@ -185,6 +194,7 @@ const TABLE_RECT_W = 80;
 const TABLE_RECT_H = 44;
 
 function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames }) {
+  const { W: CANVAS_W, H: CANVAS_H } = planSize(ev);
   const svgRef = useRef(null);
   const [dragging, setDragging] = useState(null);
   const [editingLabel, setEditingLabel] = useState(null); // tableId en cours d'édition
@@ -361,4 +371,4 @@ ${seated.length}/${tbl.capacity} places`}</title>
 // ═══════════════════════════════════════════════════════════════
 
 
-export { RoomShapeEditor, FloorPlan };
+export { RoomShapeEditor, FloorPlan, PLAN_SIZES, planSize };

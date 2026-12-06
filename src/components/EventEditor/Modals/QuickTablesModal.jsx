@@ -59,7 +59,7 @@ function autoPlaceTables(count, canvasW, canvasH) {
   return positions;
 }
 
-export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingle, existingCount }) {
+export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingle, existingCount, planW, planH }) {
   var [count,    setCount]    = useState(10);
   var [capacity, setCapacity] = useState(8);
   var [shape,    setShape]    = useState("round");
@@ -68,7 +68,7 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
   if (!open) return null;
 
   function handleGenerate() {
-    var positions = autoPlaceTables(count, 800, 560);
+    var positions = autoPlaceTables(count, planW || 800, planH || 560);
     var tables = positions.map(function(pos, i) {
       return {
         id: Date.now() + i,
@@ -114,15 +114,15 @@ export default function QuickTablesModal({ open, onClose, onGenerate, onAddSingl
             <div style={{ display:"flex", alignItems:"center", gap:10 }}>
               <button onClick={function(){ setCount(function(c){ return Math.max(1,c-1); }); }}
                 style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>−</button>
-              <input type="number" value={count} min="1" max="50"
-                onChange={function(e){ var v=parseInt(e.target.value); if(!isNaN(v)) setCount(Math.max(1,Math.min(50,v))); }}
+              <input type="number" value={count} min="1" max="100"
+                onChange={function(e){ var v=parseInt(e.target.value); if(!isNaN(v)) setCount(Math.max(1,Math.min(100,v))); }}
                 onFocus={function(e){ e.target.select(); }}
                 onBlur={function(e){ if(!e.target.value||parseInt(e.target.value)<1) setCount(1); }}
                 style={{ width:70, textAlign:"center", padding:"8px", background:"#13131e", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"#fff", fontSize:20, fontWeight:800, fontFamily:"inherit", outline:"none", colorScheme:"dark", MozAppearance:"textfield" }}
               />
-              <button onClick={function(){ setCount(function(c){ return Math.min(50,c+1); }); }}
+              <button onClick={function(){ setCount(function(c){ return Math.min(100,c+1); }); }}
                 style={{ width:36, height:36, borderRadius:8, border:"1px solid rgba(201,151,58,0.3)", background:"rgba(201,151,58,0.08)", color:"#F0C97A", cursor:"pointer", fontSize:18, fontWeight:700 }}>+</button>
-              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>tables (max 50)</span>
+              <span style={{ fontSize:12, color:"rgba(255,255,255,0.3)" }}>tables (max 100)</span>
             </div>
           </div>
 
