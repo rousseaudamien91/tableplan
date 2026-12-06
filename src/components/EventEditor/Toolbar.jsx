@@ -24,7 +24,7 @@ export default function Toolbar({ activeTab, setActiveTab, ev, onBack, onAddTabl
       position:"sticky", top:0, zIndex:50,
       background:"rgba(var(--tm-dark-rgb),0.97)", backdropFilter:"blur(12px)",
       borderBottom:"1px solid rgba(201,151,58,0.15)",
-      padding:"0 24px", display:"flex", alignItems:"center",
+      padding:"0 12px", display:"flex", alignItems:"center", overflowX:"auto",
       gap:8, height:56, fontFamily:"Georgia,serif",
     }}>
       {/* Retour */}

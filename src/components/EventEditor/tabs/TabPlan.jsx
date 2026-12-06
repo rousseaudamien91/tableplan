@@ -71,15 +71,28 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   });
 
   function handleQuickGenerate(newTables) {
-    // S'il y a déjà des tables, les nouvelles vont dans les espaces libres (grille) au lieu de se superposer
-    if (tables.length > 0) {
-      var STEP = 150, M = 85, free = [];
-      for (var y = M; y <= plan.H - M; y += STEP)
-        for (var x = M; x <= plan.W - M; x += STEP)
-          if (!tables.some(function(t){ return Math.hypot(t.x - x, t.y - y) < STEP; })) free.push({ x: x, y: y });
-      newTables = newTables.map(function(t, i){ return free[i] ? { ...t, x: free[i].x, y: free[i].y } : t; });
+    // Grille avec un écart suffisant pour les chaises ; la salle s'agrandit toute seule
+    // si les tables ne tiennent pas (jusqu'à « Salle géante »).
+    var STEP = 140, M = 75;
+    function fits(W, H) { return (Math.floor((W - 2*M) / STEP) + 1) * (Math.floor((H - 2*M) / STEP) + 1); }
+    var total = tables.length + newTables.length;
+    var size = { W: plan.W, H: plan.H };
+    if (fits(size.W, size.H) < total) {
+      var bigger = PLAN_SIZES.find(function(p){ return p.W >= plan.W && fits(p.W, p.H) >= total; }) || PLAN_SIZES[PLAN_SIZES.length - 1];
+      size = { W: bigger.W, H: bigger.H };
     }
-    onUpdate({ ...ev, tables: [...tables, ...newTables] });
+    var kx = size.W / plan.W, ky = size.H / plan.H;
+    var free = [];
+    for (var y = M; y <= size.H - M; y += STEP)
+      for (var x = M; x <= size.W - M; x += STEP)
+        if (!tables.some(function(t){ return Math.hypot(t.x - x, t.y - y) < STEP - 5; })) free.push({ x: x, y: y });
+    newTables = newTables.map(function(t, i){ return free[i] ? { ...t, x: free[i].x, y: free[i].y } : t; });
+    var patch = { tables: [...tables, ...newTables] };
+    if (size.W !== plan.W) {
+      patch.planW = size.W; patch.planH = size.H;
+      patch.roomShape = (ev.roomShape || []).map(function(p){ return { x: Math.round(p.x * kx), y: Math.round(p.y * ky) }; });
+    }
+    onUpdate({ ...ev, ...patch });
   }
 
   function addTable() {
@@ -209,7 +222,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         <div style={{ flex:1 }}/>
 
         {/* Boutons actions */}
-        <div style={{ display:"flex", gap:6 }}>
+        <div style={{ display:"flex", gap:6, flexWrap:"wrap" }}>
           <button onClick={function(){ setShowConstraint(true); }} style={{ padding:"6px 12px", background:"none", border:"1px solid rgba(201,151,58,0.2)", borderRadius:8, color:"rgba(var(--tm-ink),0.74)", cursor:"pointer", fontSize:12, fontFamily:"inherit" }}>
             🔗 {t&&t.constraints||tr("Contraintes")}
           </button>
@@ -238,7 +251,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
       </div>
 
       {/* ── Sous-onglets ─────────────────────────────────────── */}
-      <div style={{ display:"flex", gap:2, padding:"0 24px", background:"rgba(0,0,0,0.15)", borderBottom:"1px solid rgba(var(--tm-ink),0.04)" }}>
+      <div style={{ display:"flex", gap:2, padding:"0 16px", overflowX:"auto", background:"rgba(0,0,0,0.15)", borderBottom:"1px solid rgba(var(--tm-ink),0.04)" }}>
         {PLAN_TABS.map(function(tab) {
           var active = subTab === tab.id;
           return (
@@ -260,9 +273,9 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
 
         {/* FLOOR PLAN */}
         {subTab === "floor" && (
-          <div style={{ padding:"20px 24px", display:"flex", gap:16 }}>
+          <div style={{ padding:"16px", display:"flex", gap:16, flexWrap:"wrap" }}>
             {/* Plan */}
-            <div style={{ flex:1, minWidth:0, display:"flex", flexDirection:"column", gap:10 }}>
+            <div style={{ flex:"1 1 340px", minWidth:0, display:"flex", flexDirection:"column", gap:10 }}>
             {/* Palette d'obstacles et repères */}
             <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:6 }}>
               <span style={{ fontSize:12, fontWeight:700, color:"rgba(var(--tm-ink),0.66)", marginRight:4 }}>{tr("Ajouter au plan :")}</span>
@@ -288,13 +301,13 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 </div>
               )}
             </div>
-            <div style={{ flex:1, minWidth:0, position:"relative", overflow:"hidden" }}
+            <div style={{ flex:1, minWidth:0, position:"relative", overflow:"auto", maxHeight:"75vh", WebkitOverflowScrolling:"touch", borderRadius:12 }}
               onWheel={function(e) {
                 if (!e.ctrlKey && !e.metaKey) return;
                 e.preventDefault();
                 setZoom(function(z){ return Math.max(0.3, Math.min(3, +(z + (e.deltaY < 0 ? 0.1 : -0.1)).toFixed(1))); });
               }}>
-              <div style={{ transform:"scale("+zoom+")", transformOrigin:"top left", transition:"transform .15s" }}>
+              <div style={{ width:(zoom*100)+"%", minWidth:(typeof window !== "undefined" && window.innerWidth < 700) ? Math.round(zoom*Math.min(plan.W, 900)) : 0, position:"relative" }}>
               {tables.length === 0 && (
                 <div style={{ position:"absolute", inset:0, display:"flex", flexDirection:"column", alignItems:"center", justifyContent:"center", zIndex:10, pointerEvents:"none" }}>
                   <div style={{ fontSize:48, marginBottom:12, opacity:.4 }}>🪑</div>
@@ -321,7 +334,7 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
             </div>
 
             {/* Panneau invités non placés */}
-            <div style={{ width:200, flexShrink:0, display:"flex", flexDirection:"column", gap:8 }}>
+            <div style={{ flex:"0 1 220px", minWidth:200, display:"flex", flexDirection:"column", gap:8 }}>
               <div style={{ fontSize:12.5, color:"rgba(var(--tm-ink),0.66)", fontWeight:700, letterSpacing:1, textTransform:"uppercase", paddingBottom:6, borderBottom:"1px solid rgba(var(--tm-ink),0.06)" }}>
                 {tr("👤 Non placés (")}{unseated})
               </div>
