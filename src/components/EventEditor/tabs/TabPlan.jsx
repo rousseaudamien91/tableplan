@@ -23,6 +23,8 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
   var [subTab,              setSubTab]              = useState("floor");
   var [selectedTable,       setSelectedTable]       = useState(null);
   var [selectedObstacle,    setSelectedObstacle]    = useState(null);
+  var [selectedTables,      setSelectedTables]      = useState([]);
+  var [multiMode,           setMultiMode]           = useState(false);
   var [highlightAvailable,  setHighlightAvailable]  = useState(false);
   var [showConstraint,      setShowConstraint]       = useState(false);
   var [showQuick,        setShowQuick]        = useState(false);
@@ -110,6 +112,17 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
     onUpdate({ ...ev, tables: [...tables, tbl] });
     setShowAddTable(false);
     setNewTable({ label:"", shape:"round", capacity:8, color:"", notes:"" });
+  }
+
+  function removeSelectedTables() {
+    var n = selectedTables.length;
+    if (!n || !window.confirm(tr("Supprimer les tables sélectionnées ?") + " (" + n + ")")) return;
+    onUpdate({
+      ...ev,
+      tables: tables.filter(function(t){ return !selectedTables.includes(t.id); }),
+      guests: guests.map(function(g){ return selectedTables.includes(g.tableId) ? {...g, tableId:null} : g; }),
+    });
+    setSelectedTables([]);
   }
 
   function removeTable(id) {
@@ -275,10 +288,15 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
         {subTab === "floor" && (
           <div style={{ padding:"16px", display:"flex", gap:16, flexWrap:"wrap" }}>
             {/* Plan */}
-            <div style={{ flex:"1 1 340px", minWidth:0, display:"flex", flexDirection:"column", gap:10 }}>
+            <div style={{ flex:"1 1 340px", minWidth:0, display:"flex", flexDirection:"column", gap:10, position:"relative" }}>
             {/* Palette d'obstacles et repères */}
             <div style={{ display:"flex", flexWrap:"wrap", alignItems:"center", gap:6 }}>
-              <span style={{ fontSize:12, fontWeight:700, color:"rgba(var(--tm-ink),0.66)", marginRight:4 }}>{tr("Ajouter au plan :")}</span>
+              <button onClick={function(){ setMultiMode(function(v){ if (v) setSelectedTables([]); return !v; }); }}
+                title={tr("Touchez les tables une à une, ou glissez sur le fond pour en encadrer plusieurs")}
+                style={{ padding:"5px 12px", borderRadius:99, border:"1px solid rgba(201,151,58,0.5)", background: multiMode ? "linear-gradient(135deg,#C9973A,#F0C97A)" : "rgba(201,151,58,0.1)", color: multiMode ? "#0d0d14" : "var(--tm-gold-text)", cursor:"pointer", fontSize:12.5, fontWeight:700, fontFamily:"inherit" }}>
+                {multiMode ? "☑ " : "☐ "}{tr("Sélection multiple")}
+              </button>
+              <span style={{ fontSize:12, fontWeight:700, color:"rgba(var(--tm-ink),0.66)", marginRight:4, marginLeft:6 }}>{tr("Ajouter au plan :")}</span>
               {OBSTACLE_TYPES.map(function(o){
                 return (
                   <button key={o.id} onClick={function(){ addObstacle(o.id); }} title={tr(o.label)}
@@ -287,6 +305,15 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                   </button>
                 );
               })}
+              {selectedTables.length > 0 && (
+                <div style={{ position:"absolute", left:10, right:10, bottom:10, zIndex:20, display:"flex", alignItems:"center", flexWrap:"wrap", gap:6, padding:"8px 12px", borderRadius:12, border:"1px solid rgba(201,151,58,0.55)", background:"var(--tm-surface)", boxShadow:"0 8px 28px rgba(0,0,0,0.35)" }}>
+                  <span style={{ fontSize:13, fontWeight:800, color:"var(--tm-gold-text)" }}>{selectedTables.length} {tr("tables sélectionnées")}</span>
+                  <span style={{ fontSize:12, color:"rgba(var(--tm-ink),0.66)" }}>{tr("Faites glisser l'une d'elles pour déplacer tout le groupe")}</span>
+                  <span style={{ flex:1 }}/>
+                  <button onClick={removeSelectedTables} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(224,82,82,0.5)", background:"rgba(224,82,82,0.12)", color:"#e07070", cursor:"pointer", fontSize:12.5, fontFamily:"inherit", fontWeight:700 }}>🗑 {tr("Supprimer")}</button>
+                  <button onClick={function(){ setSelectedTables([]); }} style={{ padding:"5px 12px", borderRadius:8, border:"1px solid rgba(var(--tm-ink),0.2)", background:"var(--tm-surface)", color:"var(--tm-strong)", cursor:"pointer", fontSize:12.5, fontFamily:"inherit" }}>✕ {tr("Désélectionner")}</button>
+                </div>
+              )}
               {selObs && (
                 <div style={{ display:"flex", alignItems:"center", gap:4, marginLeft:"auto", padding:"3px 6px", borderRadius:10, border:"1px solid rgba(201,151,58,0.35)", background:"rgba(201,151,58,0.08)" }}>
                   <span style={{ fontSize:12, color:"var(--tm-gold-text)", fontWeight:700, marginRight:4 }}>{tr("Élément sélectionné")}</span>
@@ -328,6 +355,9 @@ export default function TabPlan({ ev, onUpdate, showAddTable, setShowAddTable, o
                 onUpdateObstacles={updateObstacles}
                 selectedObstacle={selectedObstacle}
                 onSelectObstacle={setSelectedObstacle}
+                selectedTables={selectedTables}
+                onSelectTables={setSelectedTables}
+                multiMode={multiMode}
               />
               </div>
             </div>

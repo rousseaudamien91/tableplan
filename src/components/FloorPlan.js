@@ -236,10 +236,12 @@ function initials(name) {
   return ((parts[0] || "")[0] || "").toUpperCase() + ((parts[1] || "")[0] || "").toUpperCase();
 }
 
-function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames, onUpdateObstacles, selectedObstacle, onSelectObstacle }) {
+function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlightAvailable, onDropGuestToTable, onTableClick, conflictTableIds, showNames, onUpdateObstacles, selectedObstacle, onSelectObstacle, selectedTables, onSelectTables, multiMode }) {
   const { W: CANVAS_W, H: CANVAS_H } = planSize(ev);
   const svgRef = useRef(null);
-  const [dragging, setDragging] = useState(null);
+  const [dragging, setDraggingState] = useState(null);
+  const dragRef = useRef(null); // état du glisser lu immédiatement (les événements peuvent arriver avant le rendu)
+  const setDragging = function(d){ dragRef.current = d; setDraggingState(d); };
   const [editingLabel, setEditingLabel] = useState(null); // tableId en cours d'édition
   const [editLabelVal, setEditLabelVal] = useState(""); // { tableId, offsetX, offsetY }
 
@@ -255,25 +257,63 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
   }, [CANVAS_W, CANVAS_H]);
 
   const obstacles = ev.obstacles || [];
+  const multi = selectedTables || [];
+  const moved = useRef(false); // un glisser a eu lieu : on n'ouvre pas la fiche de la table au relâchement
+
   const handleObstacleDown = (e, id) => {
     e.stopPropagation();
     const pt = getSVGPoint(e);
     const o = obstacles.find(function(x){ return x.id === id; });
     if (onSelectObstacle) onSelectObstacle(id);
+    moved.current = false;
     setDragging({ obstacleId: id, offsetX: pt.x - o.x, offsetY: pt.y - o.y });
   };
 
+  // Tables : clic simple = déplacer une table ; Maj / Ctrl / mode multiple = ajouter ou retirer
+  // de la sélection ; une table déjà dans une sélection de plusieurs déplace tout le groupe.
   const handleMouseDown = (e, tableId) => {
     e.stopPropagation();
     const pt = getSVGPoint(e);
+    moved.current = false;
+    const additive = e.shiftKey || e.ctrlKey || e.metaKey || multiMode;
+    let sel = multi;
+    if (additive) {
+      if (!sel.includes(tableId)) sel = sel.concat([tableId]);
+      if (onSelectTables) onSelectTables(sel);
+    } else if (!sel.includes(tableId)) {
+      sel = [];
+      if (onSelectTables && multi.length) onSelectTables([]);
+    }
+    if (sel.length > 1 || (additive && sel.length >= 1)) {
+      setDragging({ group: ev.tables.filter(function(t){ return sel.includes(t.id); }).map(function(t){ return { id:t.id, x:t.x, y:t.y }; }), startX: pt.x, startY: pt.y, toggleId: additive ? tableId : null, wasSelected: multi.includes(tableId) });
+      return;
+    }
     const table = ev.tables.find(function(tbl2){ return tbl2.id === tableId; });
     setDragging({ tableId, offsetX: pt.x - table.x, offsetY: pt.y - table.y });
   };
 
+  // Glisser sur le fond : rectangle de sélection (souris, ou doigt en mode multiple)
+  const handleBackgroundDown = (e) => {
+    if (onSelectObstacle) onSelectObstacle(null);
+    if (e.touches && !multiMode) return; // au doigt, hors mode multiple : on laisse défiler le plan
+    const pt = getSVGPoint(e);
+    moved.current = false;
+    setDragging({ lasso: { x0: pt.x, y0: pt.y, x1: pt.x, y1: pt.y }, add: e.shiftKey || e.ctrlKey || e.metaKey || multiMode });
+  };
+
   const handleMouseMove = useCallback((e) => {
+    const dragging = dragRef.current;
     if (!dragging) return;
     const pt = getSVGPoint(e);
+    const clampX = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_W-50, v))); };
+    const clampY = function(v){ return Math.round(Math.max(50, Math.min(CANVAS_H-50, v))); };
+    if (dragging.lasso) {
+      moved.current = true;
+      setDragging({ ...dragging, lasso: { ...dragging.lasso, x1: pt.x, y1: pt.y } });
+      return;
+    }
     if (dragging.obstacleId) {
+      moved.current = true;
       if (onUpdateObstacles) onUpdateObstacles(obstacles.map(function(o){
         return o.id === dragging.obstacleId
           ? { ...o, x: Math.round(Math.max(20, Math.min(CANVAS_W-20, pt.x - dragging.offsetX))), y: Math.round(Math.max(20, Math.min(CANVAS_H-20, pt.y - dragging.offsetY))) }
@@ -281,15 +321,40 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       }));
       return;
     }
+    if (dragging.group) {
+      const dx = pt.x - dragging.startX, dy = pt.y - dragging.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 3) moved.current = true;
+      if (!moved.current) return;
+      const orig = {}; dragging.group.forEach(function(g){ orig[g.id] = g; });
+      onUpdateTables(ev.tables.map(function(tbl){ return orig[tbl.id] ? { ...tbl, x: clampX(orig[tbl.id].x + dx), y: clampY(orig[tbl.id].y + dy) } : tbl; }));
+      return;
+    }
+    moved.current = true;
     onUpdateTables(ev.tables.map(function(tbl){
       if (tbl.id === dragging.tableId) {
-        return { ...tbl, x: Math.max(50, Math.min(CANVAS_W-50, pt.x - dragging.offsetX)), y: Math.max(50, Math.min(CANVAS_H-50, pt.y - dragging.offsetY)) };
+        return { ...tbl, x: clampX(pt.x - dragging.offsetX), y: clampY(pt.y - dragging.offsetY) };
       }
       return tbl;
     }));
   }, [dragging, ev.tables, obstacles, getSVGPoint, onUpdateTables, onUpdateObstacles, CANVAS_W, CANVAS_H]);
 
-  const handleMouseUp = useCallback(() => setDragging(null), []);
+  const handleMouseUp = useCallback(() => {
+    const dragging = dragRef.current;
+    if (dragging && dragging.lasso) {
+      const L = dragging.lasso;
+      const x0 = Math.min(L.x0, L.x1), x1 = Math.max(L.x0, L.x1), y0 = Math.min(L.y0, L.y1), y1 = Math.max(L.y0, L.y1);
+      if (x1 - x0 > 8 || y1 - y0 > 8) {
+        const inside = ev.tables.filter(function(t){ return t.x >= x0 && t.x <= x1 && t.y >= y0 && t.y <= y1; }).map(function(t){ return t.id; });
+        const base = dragging.add ? multi : [];
+        if (onSelectTables) onSelectTables(base.concat(inside.filter(function(id){ return !base.includes(id); })));
+      } else if (onSelectTables && multi.length && !dragging.add) {
+        onSelectTables([]);
+      }
+    } else if (dragging && dragging.group && !moved.current && dragging.toggleId && dragging.wasSelected && onSelectTables) {
+      onSelectTables(multi.filter(function(id){ return id !== dragging.toggleId; })); // clic sans bouger : retire de la sélection
+    }
+    setDragging(null);
+  }, [dragging, ev.tables, multi, onSelectTables]);
 
   const polyPoints = (pts) => pts.map(p => `${p.x},${p.y}`).join(" ");
   var theme = THEMES_CONFIG[ev.type] || THEMES_CONFIG.autre;
@@ -300,21 +365,30 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       role="img"
       aria-label={`Plan de table de l'événement. ${ev.tables.length} tables, ${ev.guests.filter(g=>g.tableId).length} invités placés sur ${ev.guests.length} au total.`}
       viewBox={`0 0 ${CANVAS_W} ${CANVAS_H}`}
-      style={{ width:"100%", display:"block", background:"var(--tm-plan)", borderRadius:12, border:"1px solid rgba(201,151,58,0.15)", cursor:"default", userSelect:"none" }}
+      style={{ width:"100%", display:"block", background:"var(--tm-plan)", borderRadius:12, border:"1px solid rgba(201,151,58,0.15)", cursor:"default", userSelect:"none", touchAction: (dragging || multiMode) ? "none" : "auto" }}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
       onMouseLeave={handleMouseUp}
+      onTouchMove={handleMouseMove}
+      onTouchEnd={handleMouseUp}
     >
       <defs>
         <pattern id="fp-grid" width="40" height="40" patternUnits="userSpaceOnUse">
           <path d="M 40 0 L 0 0 0 40" fill="none" stroke={C.muted} strokeWidth=".3" strokeOpacity=".15"/>
         </pattern>
       </defs>
-      <rect width={CANVAS_W} height={CANVAS_H} fill="url(#fp-grid)" onClick={function(){ if (onSelectObstacle) onSelectObstacle(null); }} />
+      <rect width={CANVAS_W} height={CANVAS_H} fill="url(#fp-grid)" onMouseDown={handleBackgroundDown} onTouchStart={handleBackgroundDown} />
 
       {/* Room */}
       {ev.roomShape?.length >= 3 && (
-        <polygon points={polyPoints(ev.roomShape)} fill={theme.color + "08"} stroke={theme.color} strokeWidth="2"/>
+        <polygon points={polyPoints(ev.roomShape)} fill={theme.color + "08"} stroke={theme.color} strokeWidth="2" style={{ pointerEvents:"none" }}/>
+      )}
+
+      {/* Rectangle de sélection */}
+      {dragging && dragging.lasso && (
+        <rect x={Math.min(dragging.lasso.x0, dragging.lasso.x1)} y={Math.min(dragging.lasso.y0, dragging.lasso.y1)}
+          width={Math.abs(dragging.lasso.x1 - dragging.lasso.x0)} height={Math.abs(dragging.lasso.y1 - dragging.lasso.y0)}
+          fill="#C9973A22" stroke="#C9973A" strokeDasharray="5,4" style={{ pointerEvents:"none" }}/>
       )}
 
       {/* Obstacles et repères */}
@@ -325,8 +399,8 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
         var label = o.label || tr(ty.label);
         var fs = Math.max(9, Math.min(16, Math.min(w, h) * 0.28));
         return (
-          <g key={o.id} transform={"rotate(" + (o.rot || 0) + " " + o.x + " " + o.y + ")"} style={{ cursor:"move" }}
-            onMouseDown={function(e){ handleObstacleDown(e, o.id); }}
+          <g key={o.id} transform={"rotate(" + (o.rot || 0) + " " + o.x + " " + o.y + ")"} style={{ cursor:"move", touchAction:"none" }}
+            onMouseDown={function(e){ handleObstacleDown(e, o.id); }} onTouchStart={function(e){ handleObstacleDown(e, o.id); }}
             onClick={function(e){ e.stopPropagation(); }}>
             <title>{label}</title>
             <rect x={o.x - w/2} y={o.y - h/2} width={w} height={h} rx={o.type === "pillar" ? 4 : o.type === "dance" ? 18 : 10}
@@ -342,7 +416,7 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
       {ev.tables.map(function(tbl) {
         const seated = ev.guests.filter(g => g.tableId === tbl.id);
         const full = seated.length >= tbl.capacity;
-        const sel = selectedTable === tbl.id;
+        const sel = selectedTable === tbl.id || multi.includes(tbl.id);
         const available = highlightAvailable && !full;
         var isConflict = conflictTableIds && conflictTableIds.has(tbl.id);
         const col = isConflict ? "#e05252" : sel ? C.gold : full ? C.green : available ? "#4CAF50" : (tbl.color && tbl.color.trim() ? tbl.color : theme.color);
@@ -352,7 +426,8 @@ function FloorPlan({ ev, onUpdateTables, onSelectTable, selectedTable, highlight
         const fillAlpha = fillPct === 0 ? "14" : fillPct >= 1 ? "40" : fillPct > 0.5 ? "30" : "22";
 
         return (
-          <g key={tbl.id} style={{ cursor: "grab", ...glowStyle }} onMouseDown={e => handleMouseDown(e, tbl.id)} onClick={function(e) {
+          <g key={tbl.id} style={{ cursor: "grab", touchAction:"none", ...glowStyle }} onMouseDown={e => handleMouseDown(e, tbl.id)} onTouchStart={e => handleMouseDown(e, tbl.id)} onClick={function(e) {
+            if (moved.current || e.shiftKey || e.ctrlKey || e.metaKey || multiMode || multi.length > 1) return;
             onSelectTable(tbl.id === selectedTable ? null : tbl.id);
             if (onTableClick) {
               onTableClick(tbl, { x: e.clientX + 10, y: e.clientY + 10 });

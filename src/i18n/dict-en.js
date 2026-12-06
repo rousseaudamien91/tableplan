@@ -512,5 +512,11 @@ const EN = {
   "Pivoter": "Rotate",
   "Supprimer": "Delete",
   "🎉 Tout le monde est placé !": "🎉 Everyone is seated!",
+  "Supprimer les tables sélectionnées ?": "Delete the selected tables?",
+  "Touchez les tables une à une, ou glissez sur le fond pour en encadrer plusieurs": "Tap tables one by one, or drag on the background to box several",
+  "Sélection multiple": "Multi-select",
+  "tables sélectionnées": "tables selected",
+  "Faites glisser l'une d'elles pour déplacer tout le groupe": "Drag any of them to move the whole group",
+  "Désélectionner": "Deselect",
 };
 export default EN;
