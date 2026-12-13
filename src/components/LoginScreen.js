@@ -3,6 +3,7 @@ import { useState } from "react";
 import { tr } from "../i18n";
 import { useI18n, LANG_FLAGS, LANG_NAMES } from "../i18n";
 import ReviewsSection from "./reviews/ReviewsSection";
+import { OFFRES } from "../offres";
 
 function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
   const { t: tHook, lang, setLang } = useI18n();
@@ -116,6 +117,27 @@ function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
         </div>
       </section>
 
+      {/* TARIFS — alignés sur OFFRES (src/offres.js) */}
+      <section style={{ padding:"80px 24px" }}>
+        <div style={{ maxWidth:1000, margin:"0 auto", textAlign:"center" }}>
+          <h2 style={{ fontSize:28, fontWeight:800, marginBottom:8, fontFamily:"Georgia, serif" }}>{tr("Des prix simples, par événement")}</h2>
+          <p style={{ color:"rgba(var(--tm-ink),0.7)", marginBottom:36 }}>{tr("Gratuit pour essayer. Un paiement unique quand votre liste grandit. Aucun abonnement.")}</p>
+          <div style={{ display:"grid", gap:16, gridTemplateColumns:"repeat(auto-fit,minmax(220px,1fr))" }}>
+            {Object.entries(OFFRES).map(([id, o]) => (
+              <div key={id} style={{ padding:"28px 22px", borderRadius:16, background:"rgba(var(--tm-ink),0.04)",
+                border: id === "medium" ? "2px solid var(--tm-gold)" : "1px solid rgba(var(--tm-ink),0.1)" }}>
+                <div style={{ fontSize:17, fontWeight:800, color:"var(--tm-gold-text)" }}>{o.label}</div>
+                <div style={{ fontSize:34, fontWeight:800, margin:"10px 0 4px" }}>{o.price + " €"}</div>
+                <div style={{ fontSize:13, color:"rgba(var(--tm-ink),0.7)" }}>{o.description}{o.price ? tr(" · paiement unique") : ""}</div>
+              </div>
+            ))}
+          </div>
+          <button onClick={onLogin} style={{ marginTop:32, padding:"14px 36px", borderRadius:99, border:"none", background:"linear-gradient(135deg,#C9973A,#F0C97A)", color:"#0d0d14", fontWeight:800, fontSize:15 }}>
+            {tr("Commencer gratuitement")}
+          </button>
+        </div>
+      </section>
+
       {/* AVIS RÉELS — depuis Firestore, modérés */}
       <ReviewsSection t={t} />
 
@@ -138,6 +160,11 @@ function LoginScreen({ onLogin, onGuestLogin, t: tProp }) {
         </div>
       </section>
 
+      <footer style={{ padding:"28px 24px 40px", textAlign:"center", fontSize:13, color:"rgba(var(--tm-ink),0.6)", borderTop:"1px solid rgba(var(--tm-ink),0.06)" }}>
+        <a href="/legal/mentions-legales.html" style={{ color:"inherit" }}>{tr("Mentions légales")}</a>{" · "}
+        <a href="/legal/cgv.html" style={{ color:"inherit" }}>{tr("CGV")}</a>{" · "}
+        <a href="/legal/confidentialite.html" style={{ color:"inherit" }}>{tr("Confidentialité")}</a>
+      </footer>
     </div>
   );
 }

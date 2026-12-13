@@ -4,7 +4,8 @@ import { tr } from "./i18n";
 import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from "firebase/auth";
 import { db } from "./firebase";
 import { collection, onSnapshot, setDoc, deleteDoc, doc } from "firebase/firestore";
-import { useEntitlement, offreDe } from "./offres";
+import { useEntitlement, useEvenementsPayes, offreDe, planEvenement, confirmerPaiement } from "./offres";
+import PricingPage from "./components/PricingPage";
 
 import Dashboard   from "./components/Dashboard";
 import EventEditor from "./components/EventEditor/EventEditor";
@@ -85,8 +86,28 @@ export default function App() {
   }, [fbUser, guestMode]);
 
   const entitlement = useEntitlement(fbUser && !guestMode ? fbUser.uid : null);
-  const offre       = offreDe(entitlement.plan);
+  const payes       = useEvenementsPayes(fbUser && !guestMode ? fbUser.uid : null);
+  const offre       = offreDe(entitlement.plan);            // formule du compte (codes promo)
+  const offreEv     = (id) => offreDe(planEvenement(entitlement, payes, id));
   const [saveError, setSaveError] = useState("");
+  const [paywall,   setPaywall]   = useState(null);        // { eventId, name, guestCount } : page des formules
+  const [infoPaiement, setInfoPaiement] = useState("");
+
+  // Retour de la page de paiement Stripe
+  useEffect(() => {
+    if (!fbUser || fbUser.uid === "guest") return;
+    const q = new URLSearchParams(window.location.search);
+    const etat = q.get("paiement");
+    if (!etat) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (etat === "annule") { setInfoPaiement(tr("Paiement annulé : rien n'a été débité.")); return; }
+    setInfoPaiement(tr("⏳ Paiement reçu, activation de la formule…"));
+    confirmerPaiement(q.get("session"))
+      .then(r => setInfoPaiement(r.plan
+        ? tr("✅ Merci ! Formule ") + offreDe(r.plan).label + tr(" activée pour votre événement.")
+        : tr("⏳ Paiement en cours de validation par la banque : la formule s'activera toute seule.")))
+      .catch(e => setInfoPaiement("⚠️ " + e.message + tr(" — si vous avez été débité, écrivez-nous : nous activerons la formule à la main.")));
+  }, [fbUser]);
 
   async function saveEvent(ev) {
     if (!fbUser || guestMode) return;
@@ -148,9 +169,9 @@ export default function App() {
     var avant     = events.find(e => e.id === updatedEv.id);
     var nbAvant   = avant ? (avant.guests || []).length : 0;
     // Même logique que firestore.rules : au-delà de la formule, on peut modifier mais pas ajouter d'invités
-    if (!guestMode && nbInvites > offre.maxGuests && nbInvites > nbAvant) {
-      setSaveError(tr("Formule ") + offre.label + " : " + offre.maxGuests + tr(" invités maximum. ")
-        + tr("Passez à une formule supérieure ou utilisez un code promo depuis le tableau de bord."));
+    var o = offreEv(updatedEv.id);
+    if (!guestMode && nbInvites > o.maxGuests && nbInvites > nbAvant) {
+      setPaywall({ eventId: updatedEv.id, name: updatedEv.name, guestCount: nbInvites, limite: o.maxGuests });
       return;
     }
     setEvents(prev => prev.map(e => e.id === updatedEv.id ? updatedEv : e));
@@ -184,6 +205,18 @@ export default function App() {
     </div>
   );
 
+  const fenetrePaiement = paywall ? (
+    <PricingPage eventId={paywall.eventId} eventName={paywall.name} guestCount={paywall.guestCount}
+      limite={paywall.limite} planActuel={planEvenement(entitlement, payes, paywall.eventId)}
+      onClose={() => setPaywall(null)} />
+  ) : null;
+  const bandeauInfo = infoPaiement ? (
+    <div role="status" onClick={() => setInfoPaiement("")} style={{position:"fixed",top:16,left:"50%",transform:"translateX(-50%)",zIndex:10001,
+      background:"var(--tm-card)",border:"1px solid var(--tm-gold)",color:"var(--tm-strong)",padding:"12px 18px",borderRadius:10,fontSize:14,maxWidth:"90vw",cursor:"pointer",boxShadow:"0 4px 20px rgba(0,0,0,.4)"}}>
+      {infoPaiement} <span style={{opacity:.6,marginLeft:8}}>✕</span>
+    </div>
+  ) : null;
+
   const bandeauErreur = saveError ? (
     <div role="alert" onClick={() => setSaveError("")} style={{position:"fixed",bottom:16,left:"50%",transform:"translateX(-50%)",zIndex:10000,
       background:"#7f1d1d",color:"var(--tm-strong)",padding:"12px 18px",borderRadius:10,fontSize:14,maxWidth:"90vw",cursor:"pointer",boxShadow:"0 4px 20px rgba(0,0,0,.4)"}}>
@@ -192,17 +225,18 @@ export default function App() {
   ) : null;
 
   if (view === "event" && selectedEvent) return (
-    <>{bandeauErreur}<EventEditor
+    <>{bandeauErreur}{bandeauInfo}{fenetrePaiement}<EventEditor
       ev={selectedEvent} onUpdate={handleUpdateEvent}
       onBack={() => setView("dashboard")}
-      user={user} t={t} guestMode={guestMode} offre={offre}
+      user={user} t={t} guestMode={guestMode} offre={offreEv(selectedEvent.id)}
     /></>
   );
 
   return (
-    <>{bandeauErreur}<Dashboard
+    <>{bandeauErreur}{bandeauInfo}{fenetrePaiement}<Dashboard
       user={user} events={events} setEvents={setEvents}
       entitlement={entitlement} offre={offre} onSaveEvent={saveEvent} onDeleteEvent={deleteEvent}
+      offreEv={offreEv} onUpgrade={(ev) => setPaywall({ eventId: ev.id, name: ev.name, guestCount: (ev.guests || []).length })}
       onLogout={handleLogout} onOpenEvent={handleOpenEvent}
       lightMode={lightMode} onToggleTheme={() => setLightMode(m => !m)}
       t={t} lang={lang} setLang={setLang} guestMode={guestMode}

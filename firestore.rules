@@ -16,22 +16,30 @@ service cloud.firestore {
     function entPath(uid) { return /databases/$(database)/documents/entitlements/$(uid); }
     function hasPlan(uid, p) { return exists(entPath(uid)) && get(entPath(uid)).data.plan == p; }
 
-    // Doit rester aligné avec OFFRES dans src/offres.js (10 / 50 / 2000 invités)
-    function guestsAllowed(uid) {
+    // Formule payée pour UN événement : paidEvents/{uid}_{eventId}, écrit uniquement par le serveur (après paiement Stripe)
+    function paidPath(uid, eventId) { return /databases/$(database)/documents/paidEvents/$(uid + '_' + eventId); }
+    function paidPlan(uid, eventId, p) { return exists(paidPath(uid, eventId)) && get(paidPath(uid, eventId)).data.plan == p; }
+    function atLeast(uid, eventId, p) {
+      return hasPlan(uid, p) || paidPlan(uid, eventId, p)
+        || (p == 'medium' && (hasPlan(uid, 'full') || paidPlan(uid, eventId, 'full')));
+    }
+
+    // Doit rester aligné avec OFFRES dans src/offres.js (30 / 150 / 2000 invités par événement)
+    function guestsAllowed(uid, eventId) {
       let n = request.resource.data.get('guests', []).size();
-      return n <= 10
-        || (n <= 50 && (hasPlan(uid, 'medium') || hasPlan(uid, 'full')))
-        || (n <= 2000 && hasPlan(uid, 'full'));
+      return n <= 30
+        || (n <= 150 && atLeast(uid, eventId, 'medium'))
+        || (n <= 2000 && atLeast(uid, eventId, 'full'));
     }
 
     // ── Événements : chacun ne voit et ne modifie que les siens ──
     match /users/{uid}/events/{eventId} {
       allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create: if signedIn() && request.auth.uid == uid && guestsAllowed(uid);
+      allow create: if signedIn() && request.auth.uid == uid && guestsAllowed(uid, eventId);
       // Un événement existant reste toujours modifiable tant qu'on n'ajoute pas d'invités au-delà de la formule
       // (comptes créés avant les limites, formule non renouvelée…) : personne n'est bloqué sur ses données.
       allow update: if signedIn() && request.auth.uid == uid
-        && (guestsAllowed(uid)
+        && (guestsAllowed(uid, eventId)
             || request.resource.data.get('guests', []).size() <= resource.data.get('guests', []).size());
     }
 
@@ -67,6 +75,13 @@ service cloud.firestore {
            == get(/databases/$(database)/documents/vouchers/$(request.resource.data.code)).data.uses + 1
       );
       allow update, delete: if isAdmin();
+    }
+
+    // ── Événements payés : lisibles par leur propriétaire, écrits seulement par le serveur (compte de service) ──
+    // Document paidEvents/{uid}_{eventId} : { uid, eventId, plan: 'medium'|'full', amount, sessions, at }
+    match /paidEvents/{id} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow write: if false;
     }
 
     // ── Avis clients : publiés après validation par l'administrateur ──

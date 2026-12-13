@@ -144,6 +144,8 @@ var ReviewsSection = function(props) {
     load();
   }, []);
 
+  // Pas encore d'avis : on n'affiche pas un bloc vide sur la page d'accueil
+  if (!loading && reviews.length === 0) return null;
   return (
     <section style={{
       padding: "80px 24px",

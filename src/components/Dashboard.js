@@ -7,7 +7,6 @@ import { THEMES_CONFIG, PLANS } from "../constants";
 import { Btn, Badge, Modal, Field, Input, Select } from "./UI";
 import { uid } from "../utils";
 import VoucherModal from "./VoucherModal";
-import PricingPage from "./PricingPage";
 import OnboardingWizard from "./OnboardingWizard";
 import NPSWidget from "./reviews/NPSWidget";
 
@@ -15,7 +14,7 @@ import NPSWidget from "./reviews/NPSWidget";
 // DASHBOARD — Liste des événements
 // ═══════════════════════════════════════════════════════════════
 
-function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, onToggleTheme, t, lang, setLang, guestMode, entitlement, offre, onSaveEvent, onDeleteEvent }) {
+function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, onToggleTheme, t, lang, setLang, guestMode, entitlement, offre, onSaveEvent, onDeleteEvent, offreEv, onUpgrade }) {
   const [showCorbeille, setShowCorbeille] = useState(false);
   const [codeMessage, setCodeMessage] = useState("");
   const sauver = function(ev){ if (onSaveEvent) onSaveEvent(ev); };
@@ -240,6 +239,16 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
                 <div style={{ display:"flex", gap:16, fontSize:12, color:"rgba(var(--tm-ink),0.7)" }}>
                   <span>🪑 {ev.tables.length} {t.tables}</span>
                   <span>👤 {ev.guests.length} {t.guests}</span>
+                  {!guestMode && offreEv && (() => {
+                    const o = offreEv(ev.id);
+                    const complet = o.maxGuests >= 2000;
+                    return <span style={{ display:"inline-flex", alignItems:"center", gap:6 }}>
+                      <span style={{ color: o.price ? "var(--tm-gold)" : "rgba(var(--tm-ink),0.7)" }}>🎫 {o.label} ({ev.guests.length}/{complet ? "∞" : o.maxGuests})</span>
+                      {!complet && onUpgrade && <button onClick={(e) => { e.stopPropagation(); onUpgrade(ev); }}
+                        style={{ background:"none", border:"1px solid rgba(201,151,58,0.5)", borderRadius:6, color:"var(--tm-gold)", cursor:"pointer", fontSize:11.5, padding:"1px 8px", fontFamily:"inherit" }}>
+                        {tr("Plus d'invités")}</button>}
+                    </span>;
+                  })()}
                   {unseated>0 && <span style={{ color:C.red }}>⚠ {unseated} {t.unseated}</span>}
                   {globalSearch && ev.guests.some(g3=>g3.name.toLowerCase().includes(globalSearch.toLowerCase())) && (
                     <span style={{color:"var(--tm-gold)"}}>✦ {ev.guests.filter(g3=>g3.name.toLowerCase().includes(globalSearch.toLowerCase())).length} invité(s) trouvé(s)</span>
@@ -315,13 +324,7 @@ function Dashboard({ user, events, setEvents, onLogout, onOpenEvent, lightMode, 
           }}
         />
       )}
-      {showPricing && (
-        <PricingPage
-          user={user}
-          onClose={() => setShowPricing(false)}
-          onPlanSelected={(planId) => { setShowPricing(false); }}
-        />
-      )}
+
       
       
       {showVoucher && <VoucherModal user={user} entitlement={entitlement} onClose={() => setShowVoucher(false)} onApply={handleCodeUtilise} />}

@@ -74,9 +74,9 @@ export const BUDGET_CATEGORIES = [
 // PLANS / SUBSCRIPTIONS
 // ═══════════════════════════════════════════════════════════════
 export const PLANS = {
-  free: { label: tr("Gratuit"), price: 0,  maxGuests: 10  },
-  pro:  { label: tr("Pro"),     price: 20, maxGuests: 50  },
-  full: { label: tr("Complet"), price: 39, maxGuests: 999 },
+  free: { label: tr("Gratuit"), price: 0,  maxGuests: 30  },
+  pro:  { label: tr("Pro"),     price: 19, maxGuests: 150 },
+  full: { label: tr("Complet"), price: 29, maxGuests: 2000 },
 };
 
 export const SUBSCRIPTION_PLANS = {
@@ -87,9 +87,9 @@ export const SUBSCRIPTION_PLANS = {
 };
 
 export const PRICING_PLANS = {
-  free:   { label: tr("Plan Gratuit"),   price: 0,  description: tr("Jusqu'à 10 invités") },
-  medium: { label: tr("Plan Essentiel"), price: 20, description: tr("Jusqu'à 50 invités") },
-  full:   { label: tr("Plan Complet"),   price: 39, description: tr("Invités illimités")   },
+  free:   { label: tr("Plan Gratuit"),   price: 0,  description: tr("Jusqu'à 30 invités") },
+  medium: { label: tr("Plan Essentiel"), price: 19, description: tr("Jusqu'à 150 invités") },
+  full:   { label: tr("Plan Complet"),   price: 29, description: tr("Invités illimités")   },
 };
 
 // Codes promo : plus jamais dans le code du site (lisible par tous). Voir src/offres.js et firestore.rules.

@@ -13,19 +13,41 @@ Le code du site s'exécute dans le navigateur et peut être contourné. Tout ce 
 | Sujet | Garanti par |
 |---|---|
 | Chacun ne voit et ne modifie que ses événements (`users/{uid}/events/{id}`) | règles Firestore |
-| Nombre d'invités par formule (10 / 50 / 2 000) | règles Firestore (`guestsAllowed`) + contrôle dans l'appli |
+| Nombre d'invités par événement (30 / 150 / 2 000) | règles Firestore (`guestsAllowed`) + contrôle dans l'appli |
+| Formule payée d'un événement (`paidEvents/{uid}_{eventId}`) | écrite seulement par le serveur, après relecture du paiement chez Stripe ; règles : lecture par le propriétaire, aucune écriture |
 | Codes promo : invisibles, usage limité, formule accordée | règles Firestore (`vouchers`, `entitlements`) |
 | Assistant IA réservé aux comptes connectés, modèle imposé | [api/ai.js](api/ai.js) (vérification du jeton Firebase) |
 
 ## Formules et codes promo
 
-Les formules sont définies dans [src/offres.js](src/offres.js) et doivent rester alignées avec `guestsAllowed()` dans les règles :
+Formules **par événement**, paiement unique (sans abonnement). Définies dans [src/offres.js](src/offres.js) ; doivent rester alignées avec `guestsAllowed()` dans les règles et `PRIX` dans [api/_paiement.js](api/_paiement.js) :
 
-| Formule | Prix (par compte, pour l'instant) | Invités par événement |
+| Formule | Prix | Invités par événement |
 |---|---|---|
-| Gratuit | 0 € | 10 |
-| Essentiel (`medium`) | 20 € | 50 |
-| Complet (`full`) | 39 € | 2 000 |
+| Gratuit | 0 € | 30 |
+| Essentiel (`medium`) | 19 € | 150 |
+| Complet (`full`) | 29 € | 2 000 |
+
+Toutes les fonctions sont dans toutes les formules ; seule la taille de la liste change. Passer de l'Essentiel au Complet coûte la différence (10 €). Une formule de **compte** (code promo, geste commercial dans `entitlements`) vaut pour tous les événements du compte.
+
+## Paiement (Stripe Checkout)
+
+1. Au-delà de la limite, l'appli ouvre les formules de l'événement ([PricingPage](src/components/PricingPage.js)) ; « Payer » appelle [api/checkout.js](api/checkout.js), qui vérifie le compte et l'événement, **fixe le prix** et renvoie la page de paiement Stripe (facture automatique, codes promo Stripe acceptés, mention de renonciation à la rétractation).
+2. Au retour (`/?paiement=ok&session=…`), [api/confirm.js](api/confirm.js) relit la session chez Stripe (payée, même compte) et écrit `paidEvents/{uid}_{eventId}`. [api/stripe-webhook.js](api/stripe-webhook.js) fait de même sur notification de Stripe (paiements validés plus tard, onglet fermé). Le contenu de la notification n'est pas cru : seule la session relue chez Stripe compte. Rejouer une session ne l'active qu'une fois.
+3. Aucune bibliothèque ajoutée : API REST de Stripe et de Firestore (compte de service, jeton signé avec `jose`).
+
+**Mise en service (à faire une fois)** :
+
+| Étape | Où |
+|---|---|
+| Statut d'entrepreneur (micro-entreprise), puis compléter les `[À COMPLÉTER]` de [public/legal/](public/legal/) et choisir un médiateur de la consommation | formalites.entreprises.gouv.fr |
+| Compte Stripe ; Paramètres > Informations publiques : URL des CGV `https://<site>/legal/cgv.html` ; factures : mention « TVA non applicable, art. 293 B du CGI » | dashboard.stripe.com |
+| Webhook : `https://<site>/api/stripe-webhook`, événements `checkout.session.completed` et `checkout.session.async_payment_succeeded` | Stripe > Développeurs > Webhooks |
+| Compte de service : générer une clé JSON | console Firebase > Paramètres du projet > Comptes de service |
+| Variables Vercel : `STRIPE_SECRET_KEY` (sk_test_… pour essayer, puis sk_live_…), `FIREBASE_SERVICE_ACCOUNT` (contenu du JSON), `SITE_URL`, `STRIPE_CGV=1` | Vercel > Settings > Environment Variables |
+| Publier [firestore.rules](firestore.rules) (nouvelles limites et `paidEvents`) **en même temps** que la mise en ligne du code | console Firebase > Firestore > Règles |
+
+Essai : carte de test Stripe `4242 4242 4242 4242`, date future, CVC quelconque (avec la clé `sk_test_…`).
 
 **Créer un code promo** (console Firebase > Firestore > Données, en tant qu'administrateur) : collection `vouchers`, identifiant du document = le code en MAJUSCULES (6 à 40 caractères, lettres, chiffres, tirets ; choisir un code long et imprévisible), champs :
 
@@ -66,7 +88,7 @@ Vérifié en production le 30/10 : site sans aucun code promo, `/api/ai` refuse 
 
 ## Reste à faire
 
-- **Paiement** : aujourd'hui, un lien PayPal.me sans vérification ; la formule est accordée à la main (`entitlements`). À terme : Stripe Checkout + webhook (nécessite un compte Stripe et l'offre Firebase Blaze ou une fonction Vercel avec compte de service).
+- **Paiement** : code prêt sur la branche `paiement-stripe` (13/12/2026), en attente du statut d'entrepreneur, du compte Stripe et des variables Vercel (voir « Paiement »).
 - **Page d'invitation des invités** (`/join/…`) : utilise l'ancienne API Firebase et n'est pas couverte par les règles ; à refaire (lien partagé en lecture seule).
 - **Panneau super-admin** : retiré car non branché ; à reconstruire sur les règles (`isAdmin`) si besoin.
 - Prix par événement (prévu par la page de tarifs) ou par compte (actuel) : décision commerciale à prendre.
